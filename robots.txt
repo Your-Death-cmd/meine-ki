@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://your-death-cmd.github.io/meine-ki/sitemap.xml
