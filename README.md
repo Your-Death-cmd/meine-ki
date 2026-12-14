@@ -19,15 +19,13 @@ fast wie ein persönlicher Assistent, direkt im Browser.
 - **Eingebaute schlaue KI**: Witze, Rechnen (auch Prozent), Quiz, Hauptstädte,
   Englisch-Wörter, Planeten, Spielideen, Uhrzeit und Datum
 - **Einstellungen**: Name der KI und eigener Name änderbar, Hell-/Dunkel-Modus, KI-Modus wählbar
-- **Eigener API-Schlüssel (optional)**: Mit einem eigenen OpenAI-API-Schlüssel in den
-  Einstellungen antwortet stattdessen diese KI. Ohne Schlüssel läuft alles kostenlos.
+- **Kein API-Schlüssel nötig**: alles läuft kostenlos ohne Konto und ohne Schlüssel.
 
 ## Datenschutz
 
 Chats, Einstellungen und Gelerntes bleiben im eigenen Browser gespeichert.
 Für die kostenlose echte KI werden die Nachrichten an den Dienst Pollinations geschickt –
 also keine Geheimnisse oder Passwörter in den Chat schreiben.
-Ein eigener API-Schlüssel wird nur im eigenen Browser gespeichert, nie im Code.
 
 ## Starten
 
