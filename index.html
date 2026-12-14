@@ -176,15 +176,11 @@
       <option value="auto">NOVA-Gehirn: kostenlose echte KI (ohne Schlüssel) + Gedächtnis</option>
       <option value="demo">Nur eingebaute KI (offline, ohne Internet-KI)</option>
     </select>
-    <label>Eigener API-Schlüssel (optional, ersetzt die kostenlose KI)</label>
-    <input id="setApiKey" type="password" placeholder="Leer lassen = kostenlose NOVA-KI (empfohlen)">
-    <label>Modell (nur mit API-Schlüssel)</label>
-    <input id="setModel" placeholder="gpt-4o-mini">
     <p class="hint">
       NOVA antwortet immer: Sie hat mehrere KI-Wege und versucht es bei viel Betrieb
       automatisch weiter, statt eine Pause zu machen. Deine Nachrichten gehen dafür an den
       kostenlosen KI-Dienst Pollinations – schreib also keine Geheimnisse in den Chat.
-      Ein eigener OpenAI-API-Schlüssel ist optional, bleibt nur in deinem Browser und kann Geld kosten.
+      Du brauchst keinen API-Schlüssel und kein Konto.
     </p>
     <div class="row">
       <button id="closeSettings">Abbrechen</button>
@@ -201,8 +197,9 @@ const store = {
   set(k, v) { localStorage.setItem("meineki_" + k, JSON.stringify(v)); }
 };
 
-let settings = Object.assign({ aiName: "NOVA", userName: "", apiKey: "", model: "gpt-4o-mini", dark: false, mode: "auto" }, store.get("settings", {}));
+let settings = Object.assign({ aiName: "NOVA", userName: "", dark: false, mode: "auto" }, store.get("settings", {}));
 if (settings.aiName === "Meine KI") settings.aiName = "NOVA";   // alter Name -> cooler neuer Name
+delete settings.apiKey; delete settings.model;   // kein API-Schlüssel nötig
 let facts = store.get("facts", []);            // gelernte Fakten über den Nutzer
 let pendingQuiz = store.get("pendingQuiz", null);
 let chats = store.get("chats", []);          // [{id, title, messages:[{role,text}]}]
@@ -323,17 +320,14 @@ async function send(text) {
 
   let answer;
   try {
-    if (settings.apiKey) answer = await askRealAI(chat);
-    else {
+    {
       const quick = demoBrain(text);           // bekannte Sachen kann die eingebaute KI sofort
       if (quick) answer = quick;
       else if (settings.mode === "auto") answer = await askNovaAI(chat, setStatus);
       else answer = smartLocalAnswer(text);
     }
   } catch (e) {
-    answer = settings.apiKey
-      ? "Ups, mit deinem API-Schlüssel stimmt etwas nicht 😅 Prüfe ihn in den Einstellungen – oder lösche ihn, dann antwortet NOVAs kostenlose KI."
-      : smartLocalAnswer(text);
+    answer = smartLocalAnswer(text);
   }
   typing.remove();
   chat.messages.push({ role: "ai", text: answer });
@@ -342,26 +336,7 @@ async function send(text) {
   $("input").focus();
 }
 
-/* ---------- Echte KI (optional, eigener API-Schlüssel) ---------- */
-async function askRealAI(chat) {
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + settings.apiKey },
-    body: JSON.stringify({
-      model: settings.model || "gpt-4o-mini",
-      messages: [
-        { role: "system", content: brainPrompt() },
-        ...chat.messages.slice(-30).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
-      ]
-    })
-  });
-  if (!res.ok) throw new Error("API " + res.status);
-  const data = await res.json();
-  return data.choices[0].message.content;
-}
-
 /* ---------- NOVAs KI-Kern: mehrere Wege, antwortet immer ---------- */
-const POLLI_KEY = "";   // publishable Key (pk_...) für noch schnellere Antworten
 const answerCache = store.get("cache", {});
 
 async function fetchJSON(url, options, ms) {
@@ -389,11 +364,6 @@ async function askNovaAI(chat, setStatus) {
     ...chat.messages.slice(-30).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
   ];
   const ways = [];
-  if (POLLI_KEY) ways.push(async () => chatText(await fetchJSON("https://gen.pollinations.ai/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + POLLI_KEY },
-    body: JSON.stringify({ model: "openai/gpt-5.4-nano", messages })
-  }, 45000)));
   ways.push(async () => chatText(await fetchJSON("https://text.pollinations.ai/openai", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model: "openai", messages })
@@ -603,8 +573,6 @@ function applySettings() {
 $("openSettings").onclick = () => {
   $("setAiName").value = settings.aiName;
   $("setUserName").value = settings.userName;
-  $("setApiKey").value = settings.apiKey;
-  $("setModel").value = settings.model;
   $("setMode").value = settings.mode || "auto";
   $("overlay").classList.add("open");
 };
@@ -612,8 +580,6 @@ $("closeSettings").onclick = () => $("overlay").classList.remove("open");
 $("saveSettings").onclick = () => {
   settings.aiName = $("setAiName").value.trim() || "NOVA";
   settings.userName = $("setUserName").value.trim();
-  settings.apiKey = $("setApiKey").value.trim();
-  settings.model = $("setModel").value.trim() || "gpt-4o-mini";
   settings.mode = $("setMode").value;
   save(); applySettings(); renderMessages();
   $("overlay").classList.remove("open");
