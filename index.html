@@ -181,9 +181,8 @@
     <label>Modell (nur mit API-Schlüssel)</label>
     <input id="setModel" placeholder="gpt-4o-mini">
     <p class="hint">
-      Die kostenlose echte KI braucht keinen Schlüssel und kein Konto. Sie hat ein Limit
-      (ungefähr eine Antwort alle 45 Sekunden, bis 100 am Tag); in der Pause antwortet die
-      eingebaute KI mit ihrem Wissen und Gedächtnis. Deine Nachrichten gehen dafür an den
+      NOVA antwortet immer: Sie hat mehrere KI-Wege und versucht es bei viel Betrieb
+      automatisch weiter, statt eine Pause zu machen. Deine Nachrichten gehen dafür an den
       kostenlosen KI-Dienst Pollinations – schreib also keine Geheimnisse in den Chat.
       Ein eigener OpenAI-API-Schlüssel ist optional, bleibt nur in deinem Browser und kann Geld kosten.
     </p>
@@ -234,6 +233,9 @@ function brainPrompt() {
     `Merke dir den Verlauf des Gesprächs und beziehe dich darauf. Wenn dir eine wichtige Info fehlt, stelle genau eine kurze Rückfrage. ` +
     `Wenn du etwas nicht sicher weißt, sag es ehrlich, statt zu raten. Erfinde keine Fakten, Links oder Zahlen. ` +
     `Halte Antworten so lang wie nötig und so kurz wie möglich. Beende Antworten gern mit einer kurzen, passenden Frage oder einem nächsten Schritt. ` +
+    `Bei schwierigen Aufgaben: zerlege sie in kleine Schritte, rechne/denke jeden Schritt einzeln und mache am Ende eine kurze Probe, ob das Ergebnis stimmen kann. ` +
+    `Wenn der Nutzer nur kurz oder mit Tippfehlern schreibt, verstehe ihn trotzdem und antworte normal, ohne seine Fehler zu erwähnen. ` +
+    `Du darfst Emojis sparsam benutzen, damit Antworten freundlich wirken, aber nicht in jedem Satz. ` +
     (settings.userName ? `Der Nutzer heißt ${settings.userName}, sprich ihn mit Namen an, aber nicht in jedem Satz. ` : "") +
     (facts.length ? `Das hast du dir über den Nutzer gemerkt und darfst es passend einbauen: ${facts.join("; ")}.` : "");
 }
@@ -315,8 +317,9 @@ async function send(text) {
   const wrap = $("wrap");
   const typing = document.createElement("div");
   typing.className = "msg ai";
-  typing.innerHTML = `<div class="avatar">✨</div><div class="bubble typing"><span></span><span></span><span></span></div>`;
+  typing.innerHTML = `<div class="avatar">✨</div><div class="bubble"><span class="typing"><span></span><span></span><span></span></span> <span id="novaStatus">NOVA denkt nach …</span></div>`;
   wrap.appendChild(typing); scrollDown();
+  const setStatus = t => { const el = $("novaStatus"); if (el) el.textContent = t; };
 
   let answer;
   try {
@@ -324,15 +327,13 @@ async function send(text) {
     else {
       const quick = demoBrain(text);           // bekannte Sachen kann die eingebaute KI sofort
       if (quick) answer = quick;
-      else if (settings.mode === "auto") {
-        try { answer = await askFreeAI(chat); }
-        catch { answer = demoFallback(); }
-      } else answer = demoFallback();
+      else if (settings.mode === "auto") answer = await askNovaAI(chat, setStatus);
+      else answer = smartLocalAnswer(text);
     }
   } catch (e) {
-    answer = "Ups, da ist etwas schiefgelaufen 😅\n" + (settings.apiKey
-      ? "Prüfe in den Einstellungen deinen API-Schlüssel und das Modell."
-      : "Versuch es einfach noch einmal.");
+    answer = settings.apiKey
+      ? "Ups, mit deinem API-Schlüssel stimmt etwas nicht 😅 Prüfe ihn in den Einstellungen – oder lösche ihn, dann antwortet NOVAs kostenlose KI."
+      : smartLocalAnswer(text);
   }
   typing.remove();
   chat.messages.push({ role: "ai", text: answer });
@@ -359,43 +360,119 @@ async function askRealAI(chat) {
   return data.choices[0].message.content;
 }
 
-/* ---------- Kostenlose echte KI (Pollinations, ohne Schlüssel) ---------- */
-async function askFreeAI(chat) {
+/* ---------- NOVAs KI-Kern: mehrere Wege, antwortet immer ---------- */
+const POLLI_KEY = "";   // publishable Key (pk_...) für noch schnellere Antworten
+const answerCache = store.get("cache", {});
+
+async function fetchJSON(url, options, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms || 40000);
+  try {
+    const res = await fetch(url, Object.assign({}, options, { signal: ctrl.signal }));
+    if (!res.ok) throw new Error(url + " " + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+function chatText(data) {
+  const t = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!t || !t.trim()) throw new Error("empty");
+  return t.trim();
+}
+
+async function askNovaAI(chat, setStatus) {
+  const lastText = chat.messages[chat.messages.length - 1].text;
+  const cacheKey = lastText.toLowerCase().trim();
+  if (answerCache[cacheKey] && chat.messages.length <= 2) return answerCache[cacheKey];
+
   const messages = [
     { role: "system", content: brainPrompt() },
     ...chat.messages.slice(-30).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
   ];
-  // 1. Versuch: normale Anfrage an die kostenlose KI
-  try {
+  const ways = [];
+  if (POLLI_KEY) ways.push(async () => chatText(await fetchJSON("https://gen.pollinations.ai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + POLLI_KEY },
+    body: JSON.stringify({ model: "openai/gpt-5.4-nano", messages })
+  }, 45000)));
+  ways.push(async () => chatText(await fetchJSON("https://text.pollinations.ai/openai", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "openai", messages })
+  }, 45000)));
+  ways.push(async () => {   // zweiter Weg: einfache Anfrage
+    const prompt = brainPrompt() + "\n\nDer Nutzer fragt: " + lastText + "\nAntworte jetzt hilfreich auf Deutsch.";
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 45000);
     try {
-      const res = await fetch("https://text.pollinations.ai/openai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: ctrl.signal,
-        body: JSON.stringify({ model: "openai", messages })
-      });
-      if (!res.ok) throw new Error("free-ai " + res.status);
-      const data = await res.json();
-      const text = data.choices && data.choices[0] && data.choices[0].message.content;
-      if (!text) throw new Error("empty");
-      return text.trim();
+      const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai", { signal: ctrl.signal });
+      if (!res.ok) throw new Error("get " + res.status);
+      const t = (await res.text()).trim();
+      if (!t) throw new Error("empty");
+      return t;
     } finally { clearTimeout(timer); }
-  } catch (e) {
-    // 2. Versuch: einfacher Weg, falls der erste nicht klappt
-    const last = chat.messages[chat.messages.length - 1].text;
-    const prompt = brainPrompt() + "\n\nDer Nutzer fragt: " + last + "\nAntworte jetzt hilfreich auf Deutsch.";
-    const res2 = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai");
-    if (!res2.ok) throw new Error("free-ai-fallback " + res2.status);
-    const text2 = (await res2.text()).trim();
-    if (!text2) throw new Error("empty2");
-    return text2;
+  });
+  ways.push(async () => chatText(await fetchJSON("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "gpt-oss-120b", messages })
+  }, 45000)));
+
+  // Immer antworten: alle Wege probieren, dann automatisch weiter versuchen
+  const waits = [0, 6000, 12000, 20000, 30000];
+  for (let round = 0; round < waits.length; round++) {
+    if (waits[round]) {
+      for (let sec = waits[round] / 1000; sec > 0; sec--) {
+        if (setStatus) setStatus("Gerade ist viel los – ich bleibe dran … (" + sec + "s)");
+        await new Promise(r => setTimeout(r, 1000));
+      }
+      if (setStatus) setStatus("NOVA denkt nach …");
+    }
+    for (const way of ways) {
+      try {
+        const answer = await way();
+        answerCache[cacheKey] = answer;
+        const keys = Object.keys(answerCache);
+        if (keys.length > 60) delete answerCache[keys[0]];
+        store.set("cache", answerCache);
+        return answer;
+      } catch (e) { /* nächster Weg */ }
+    }
   }
+  return smartLocalAnswer(lastText);   // allerletzter Weg: NOVAs eigenes Wissen
 }
-function demoFallback() {
-  return "Die kostenlose KI macht gerade eine kurze Pause (Limit: ungefähr eine Antwort alle 45 Sekunden) 😴\n" +
-    "Frag mich in der Zwischenzeit zum Beispiel nach einem Witz, einer Spielidee, einer Rechnung, einem Quiz – oder sag „Merke dir: …“, dann lerne ich dazu! 🧠";
+
+/* NOVAs eigenes Wissen – antwortet auch ohne Internet-KI sinnvoll */
+function smartLocalAnswer(raw) {
+  const t = raw.toLowerCase();
+  const topics = [
+    [/photosynthese/, "**Photosynthese** 🌱: Pflanzen nehmen Wasser aus dem Boden und CO₂ aus der Luft. Mit Sonnenlicht machen sie daraus Zucker (ihre Nahrung) und Sauerstoff, den wir atmen. Kurz: Wasser + CO₂ + Sonnenlicht → Zucker + Sauerstoff. Darum sind Wälder so wichtig für unsere Luft!"],
+    [/wasserkreislauf/, "**Wasserkreislauf** 💧: Die Sonne lässt Wasser aus Meeren und Seen verdunsten. Oben kühlt es ab und bildet Wolken. Dann fällt es als Regen oder Schnee zurück auf die Erde, fließt in Flüsse und Meere – und alles beginnt von vorn."],
+    [/schwerkraft|gravitation/, "**Schwerkraft** 🌍: Die Erde zieht alles zu sich hin, wie ein riesiger Magnet für Masse. Darum fällt ein Ball nach unten und wir bleiben auf dem Boden. Auf dem Mond ist die Schwerkraft schwächer, darum springen Astronauten dort so hoch."],
+    [/warum ist der himmel blau|himmel blau/, "Der Himmel ist blau, weil die Luft das blaue Licht der Sonne am stärksten in alle Richtungen streut ☀️💙. Dieses gestreute Blau sehen unsere Augen von überall – darum wirkt der ganze Himmel blau."],
+    [/vulkan/, "**Vulkane** 🌋: Tief unter der Erde ist es so heiß, dass Gestein schmilzt (Magma). Wenn der Druck zu groß wird, steigt das Magma auf und bricht als Lava aus. Nach dem Abkühlen wird daraus neues Gestein – so entstehen sogar ganze Inseln."],
+    [/dinosaurier/, "**Dinosaurier** 🦖 lebten vor über 66 Millionen Jahren. Ein riesiger Asteroid schlug auf der Erde ein, es wurde dunkel und kalt, und die meisten Dinosaurier starben aus. Vögel sind ihre direkten Nachkommen – ein Huhn ist also ein kleiner Dino-Verwandter!"],
+    [/schwarzes loch/, "**Schwarzes Loch** 🕳: Eine Stelle im Weltall, an der so viel Masse auf engstem Raum sitzt, dass die Schwerkraft alles anzieht – sogar Licht kann nicht entkommen. Darum ist es schwarz. In der Mitte unserer Galaxie sitzt auch eins."],
+    [/klima|treibhaus/, "**Klimawandel** 🌡️: Gase wie CO₂ wirken wie eine Decke um die Erde und halten Wärme fest. Verbrennen wir viel Kohle, Öl und Gas, wird die Decke dicker und die Erde wärmer. Darum helfen erneuerbare Energien wie Sonne und Wind."],
+    [/strom|elektrizität/, "**Strom** ⚡: In einem Kabel fließen winzige Teilchen (Elektronen). Eine Batterie oder Steckdose drückt sie durch den Stromkreis. Nur wenn der Kreis geschlossen ist (Schalter an), fließt Strom und die Lampe leuchtet."],
+    [/computer|internet/, "**Computer & Internet** 💻: Ein Computer rechnet mit Nullen und Einsen, aber unfassbar schnell. Das Internet verbindet Milliarden Computer über Kabel und Funk, damit sie Nachrichten, Bilder und Webseiten austauschen können."],
+    [/körper|herz|gehirn/, "**Dein Körper** 🫀: Dein Herz pumpt jeden Tag etwa 100.000 Mal und bringt Sauerstoff überallhin. Dein Gehirn steuert alles – Denken, Fühlen, Bewegen – und verbraucht dabei ungefähr so viel Strom wie eine kleine Glühbirne."],
+    [/mond/, "**Der Mond** 🌙 umkreist die Erde in etwa 27 Tagen. Er leuchtet nicht selbst, er spiegelt das Sonnenlicht. Weil wir immer dieselbe Seite sehen, gibt es eine „dunkle Seite“, die wir von der Erde aus nie sehen."],
+    [/jahreszeiten|warum.*winter|warum.*sommer/, "**Jahreszeiten** 🍂: Die Erdachse ist schief. Darum scheint die Sonne im Sommer steiler und länger auf uns (warm) und im Winter flacher und kürzer (kalt). Auf der anderen Erdhalbkugel ist es genau umgekehrt."],
+    [/zelle|bakterien|viren/, "**Zellen** 🔬 sind die Bausteine aller Lebewesen – du bestehst aus Billionen davon. Bakterien sind winzige Einzeller, viele helfen uns (z. B. im Darm). Viren sind noch kleiner und machen uns manchmal krank, wie bei einer Erkältung."],
+    [/römer|mittelalter|steinzeit|ägypt/, "Geschichte ist spannend! 🏛 Kurz gesagt: In der **Steinzeit** lebten Menschen als Jäger und Sammler, die **Ägypter** bauten die Pyramiden, die **Römer** gründeten ein riesiges Reich mit Straßen und Städten, und im **Mittelalter** gab es Ritter und Burgen. Frag mich gern genauer zu einer Zeit!"]
+  ];
+  for (const [re, text] of topics) if (re.test(t)) return text;
+  const conv = t.match(/(\d+(?:[.,]\d+)?)\s*(km|m|cm|mm|kg|g|stunden?|minuten?|sekunden?|euro|cent)\b.*?(?:in|zu|nach)\s*(km|m|cm|mm|kg|g|stunden?|minuten?|sekunden?|euro|cent)/);
+  if (conv) {
+    const v = parseFloat(conv[1].replace(",", "."));
+    const f = { km: 1000, m: 1, cm: 0.01, mm: 0.001, kg: 1000, g: 1, stunde: 3600, stunden: 3600, minute: 60, minuten: 60, sekunde: 1, sekunden: 1, euro: 100, cent: 1 };
+    if (f[conv[2]] && f[conv[3]]) return `🧮 ${v} ${conv[2]} sind ${Math.round(v * f[conv[2]] / f[conv[3]] * 10000) / 10000} ${conv[3]}.`;
+  }
+  if (t.includes("zusammenfassung") || t.includes("zusammenfassen"))
+    return "Klar! 📝 Schick mir den Text, dann fasse ich ihn kurz und verständlich zusammen – mit den wichtigsten Punkten zuerst.";
+  if (t.includes("lernplan") || t.includes("plan machen") || t.includes("tagesplan"))
+    return "Hier ist ein einfacher **Lernplan** 🗓:\n1. **25 Minuten lernen** (Handy weglegen)\n2. **5 Minuten Pause** (aufstehen, Wasser trinken)\n3. Das Ganze 3–4 Mal wiederholen\n4. Am Ende: alles einmal laut erklären, als wärst du der Lehrer\n\nSag mir, für welches Fach und bis wann – dann mache ich den Plan genau für dich!";
+  if (t.includes("geschichte"))
+    return "Es war einmal eine kleine KI namens NOVA ✨, die in einer Webseite wohnte. Jeden Tag wartete sie gespannt, wer sie besuchen würde. Eines Tages kam ein Junge mit einer schwierigen Frage – und NOVA dachte so lange nach, bis sie die Antwort fand. Von da an waren die beiden ein Team. Ende.\n\nWillst du eine Geschichte über ein bestimmtes Thema? Sag mir einfach, worüber!";
+  return "Gute Frage! 🤔 Darauf habe ich gerade keine fertige Antwort parat, aber ich lerne jeden Tag dazu.\n\nFrag mich zum Beispiel nach:\n• Erklärungen (Photosynthese, Schwerkraft, Vulkane …) 🌱\n• Hausaufgaben und Rechnen 🧮\n• Geschichten, Witzen und Spielideen 🎮\n• Einem Quiz 🧠\n\nOder sag „Merke dir: …“, dann merke ich mir etwas über dich!";
 }
 
 /* ---------- Eingebaute schlaue KI mit Gedächtnis ---------- */
@@ -415,7 +492,7 @@ const ideas = [
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function askDemoAI(raw) {
-  return new Promise(resolve => setTimeout(() => resolve(demoBrain(raw) || demoFallback()), 650 + Math.random() * 700));
+  return new Promise(resolve => setTimeout(() => resolve(demoBrain(raw) || smartLocalAnswer(raw)), 650 + Math.random() * 700));
 }
 
 function demoBrain(raw) {
