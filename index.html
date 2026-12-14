@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOVA – deine kostenlose KI mit Gedächtnis</title>
-<meta name="description" content="NOVA ist deine kostenlose KI im Browser: Sie denkt mit, merkt sich Sachen über dich, hilft bei Hausaufgaben, schreibt Geschichten und Code, erklärt schwierige Themen einfach und hat mehrere gespeicherte Chats.">
+<meta name="description" content="NOVA ist deine kostenlose KI im Browser: Bildgenerator, KI-Persönlichkeiten, Sprachmodus, Profile und NOVA-Labor – plus Gedächtnis, Hausaufgaben-Hilfe, Geschichten, Code und mehrere gespeicherte Chats. Ohne Konto, ohne API-Schlüssel.">
 <link rel="canonical" href="https://meine-ki-eaon.onrender.com/">
 <meta property="og:title" content="NOVA ✨ – deine kostenlose KI">
 <meta property="og:description" content="Chatte kostenlos mit NOVA: schlaue Antworten, Gedächtnis, Hausaufgaben-Hilfe, Geschichten, Ideen und mehrere Chats direkt im Browser.">
@@ -118,6 +118,52 @@
   #saveSettings { border: none; color: #fff; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
   #closeSettings { border: 1px solid var(--border); background: var(--bg); color: var(--text); }
 
+  #sidebar { overflow-y: auto; }
+  #profileBox { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--bg); cursor: pointer; font-size: 14.5px; font-weight: 700; }
+  #profileBox:hover { border-color: var(--accent); }
+  #profileBox .avatar { width: 32px; height: 32px; border-radius: 10px; font-size: 17px; }
+  .side-select { width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 12px; padding: 10px 11px; font-size: 14.5px; outline: none; cursor: pointer; }
+  #micBtn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 15px;
+    padding: 0 15px; cursor: pointer; font-size: 19px; }
+  #micBtn.recording { background: #e74c3c; color: #fff; border-color: #e74c3c; animation: blink 1s infinite; }
+  .bubble img.gen { display: block; max-width: 100%; width: 380px; border-radius: 13px; margin: 8px 0 6px; }
+  .bubble a.dl { color: var(--accent); font-weight: 700; text-decoration: none; font-size: 14px; }
+  .sheet { position: fixed; inset: 0; background: rgba(10,10,25,.55); display: none; place-items: center; z-index: 50; padding: 16px; }
+  .sheet.open { display: grid; }
+  .modal.wide { max-width: 620px; }
+  .modal textarea { width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 11px; padding: 11px 12px; font-size: 15px; outline: none; resize: vertical; }
+  .modal .primary-btn { width: 100%; border: none; color: #fff; font-weight: 700; padding: 12px; border-radius: 12px;
+    cursor: pointer; font-size: 15px; margin-top: 14px; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .modal .primary-btn:disabled { opacity: .5; cursor: default; }
+  .modal .close-btn { width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 11px; border-radius: 12px; cursor: pointer; font-size: 15px; margin-top: 9px; }
+  #imgResult { display: none; width: 100%; border-radius: 14px; margin-top: 14px; }
+  #imgDownload { display: none; text-align: center; margin-top: 10px; color: var(--accent); font-weight: 700; text-decoration: none; }
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .tool-card { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 14px;
+    padding: 14px 12px; cursor: pointer; font-size: 15px; font-weight: 700; text-align: left; line-height: 1.4; }
+  .tool-card small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .tool-card:hover, .tool-card.active { border-color: var(--accent); }
+  #codePreview { width: 100%; height: 260px; border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; background: #fff; display: none; }
+  .profile-item { display: flex; align-items: center; gap: 10px; padding: 10px 11px; border: 1px solid var(--border);
+    border-radius: 13px; margin-top: 9px; background: var(--bg); }
+  .profile-item.active { border-color: var(--accent); }
+  .profile-item .avatar { width: 36px; height: 36px; border-radius: 11px; font-size: 18px; }
+  .profile-item .pname { flex: 1; font-weight: 700; font-size: 15px; }
+  .profile-item button { border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    border-radius: 9px; padding: 7px 10px; cursor: pointer; font-size: 13.5px; }
+  .emoji-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 6px; }
+  .emoji-row button { font-size: 21px; border: 1px solid var(--border); background: var(--bg); border-radius: 11px;
+    padding: 6px 9px; cursor: pointer; }
+  .emoji-row button.active { border-color: var(--accent); background: var(--panel); }
+  .color-row { display: flex; gap: 8px; margin-top: 6px; }
+  .color-row button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+  .color-row button.active { border-color: var(--text); }
+  #toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 11px 17px; border-radius: 999px; font-size: 14.5px; z-index: 60; display: none; max-width: 92vw; text-align: center; }
   #scrim { display: none; }
   @media (max-width: 720px) {
     #sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-105%); box-shadow: 0 0 40px rgba(0,0,0,.25); }
@@ -133,10 +179,24 @@
 
 <!-- ===== Menü ===== -->
 <aside id="sidebar">
-  <div class="logo"><div class="avatar">✨</div><span id="logoName">NOVA</span></div>
+  <div class="logo"><div class="avatar" id="logoAvatar">✨</div><span id="logoName">NOVA</span></div>
+  <div id="profileBox" title="Profile öffnen"><div class="avatar" id="profileAvatar">😀</div><span id="profileName">Profil</span></div>
   <button class="menu-btn primary" id="newChat">＋ Neuer Chat</button>
+  <button class="menu-btn" id="openImageGen">🎨 Bildgenerator</button>
+  <button class="menu-btn" id="openLab">🧪 NOVA-Labor</button>
+  <button class="menu-btn" id="openProfiles">👤 Profile</button>
+  <div class="side-title">KI-Persönlichkeit</div>
+  <select class="side-select" id="personalitySelect">
+    <option value="nova">✨ NOVA (normal)</option>
+    <option value="professor">🧠 Professor</option>
+    <option value="funny">😂 Lustige KI</option>
+    <option value="coder">💻 Programmierer</option>
+    <option value="friend">❤️ Freund</option>
+    <option value="detective">🕵️ Detektiv</option>
+  </select>
   <div class="side-title">Meine Chats</div>
   <div id="chatList"></div>
+  <button class="menu-btn" id="toggleSpeak">🔊 Antworten vorlesen: Aus</button>
   <button class="menu-btn" id="openSettings">⚙️ Einstellungen</button>
   <button class="menu-btn" id="toggleTheme">🌙 Dunkel / Hell</button>
   <button class="menu-btn" id="clearAll">🗑 Alle Chats löschen</button>
@@ -146,10 +206,10 @@
 <div id="main">
   <div id="topbar">
     <button id="burger">☰</button>
-    <div class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:17px;">✨</div>
+    <div class="avatar" id="topAvatar" style="width:34px;height:34px;border-radius:10px;font-size:17px;">✨</div>
     <div>
       <div class="name" id="aiNameTop">NOVA</div>
-      <div class="status">● online</div>
+      <div class="status" id="topStatus">● online</div>
     </div>
   </div>
 
@@ -158,10 +218,76 @@
   <div id="composer">
     <div class="composer-inner">
       <textarea id="input" rows="1" placeholder="Frag NOVA etwas …"></textarea>
+      <button id="micBtn" title="Mit NOVA sprechen">🎤</button>
       <button id="send">Senden ➤</button>
     </div>
   </div>
 </div>
+
+<!-- ===== Bildgenerator ===== -->
+<div class="sheet" id="imageOverlay">
+  <div class="modal">
+    <h2>🎨 Bildgenerator</h2>
+    <p class="hint">NOVA malt dir kostenlos ein Bild – ohne Konto und ohne API-Schlüssel. Beschreibe einfach, was auf dem Bild sein soll. Tipp: Im Chat geht es auch mit „Male einen Drachen …“.</p>
+    <label>Was soll NOVA malen?</label>
+    <input id="imgPrompt" placeholder="z. B. ein Drache über einer Stadt bei Sonnenuntergang">
+    <button class="primary-btn" id="imgCreate">🎨 Bild erstellen</button>
+    <p class="hint" id="imgStatus"></p>
+    <img id="imgResult" alt="Von NOVA erstelltes Bild">
+    <a id="imgDownload" download="nova-bild.jpg" target="_blank" rel="noopener">⬇️ Bild herunterladen</a>
+    <button class="close-btn" id="closeImageGen">Schließen</button>
+  </div>
+</div>
+
+<!-- ===== NOVA-Labor ===== -->
+<div class="sheet" id="labOverlay">
+  <div class="modal wide">
+    <h2>🧪 NOVA-Labor</h2>
+    <p class="hint">Kleine Werkzeuge, alle kostenlos. Wähle eins aus, schreib kurz etwas dazu – NOVA macht den Rest im Chat.</p>
+    <div class="tool-grid" id="toolGrid">
+      <button class="tool-card" data-tool="improve">📝 Textverbesserer<small>Text schöner und richtiger machen</small></button>
+      <button class="tool-card" data-tool="summary">📰 Zusammenfasser<small>Langen Text kurz zusammenfassen</small></button>
+      <button class="tool-card" data-tool="math">🧮 Mathe-Trainer<small>Aufgaben Schritt für Schritt üben</small></button>
+      <button class="tool-card" data-tool="quizgen">🧠 Quizgenerator<small>Quiz zu deinem Thema erstellen</small></button>
+      <button class="tool-card" data-tool="planner">📅 Tagesplaner<small>Deinen Tag gut planen</small></button>
+      <button class="tool-card" data-tool="story">📖 Geschichten-Generator<small>Spannende Geschichte schreiben</small></button>
+      <button class="tool-card" data-tool="poem">✍️ Gedicht-Generator<small>Reime zu deinem Thema</small></button>
+      <button class="tool-card" data-tool="code">💻 Code-Spielplatz<small>HTML/CSS/JS ausprobieren</small></button>
+    </div>
+    <div id="labForm" style="display:none">
+      <label id="labLabel">Dein Text</label>
+      <textarea id="labText" rows="4" placeholder="Schreib hier …"></textarea>
+      <button class="primary-btn" id="labGo">Los geht's ➤</button>
+    </div>
+    <div id="codeForm" style="display:none">
+      <label>Dein HTML / CSS / JavaScript</label>
+      <textarea id="codeInput" rows="7" spellcheck="false">&lt;h1 style="font-family:sans-serif;color:#6c5ce7"&gt;Hallo von NOVA! ✨&lt;/h1&gt;
+&lt;button onclick="alert('Es funktioniert! 🎉')"&gt;Drück mich&lt;/button&gt;</textarea>
+      <button class="primary-btn" id="codeRun">▶️ Vorschau anzeigen</button>
+      <iframe id="codePreview" sandbox="allow-scripts" title="Code-Vorschau"></iframe>
+    </div>
+    <button class="close-btn" id="closeLab">Schließen</button>
+  </div>
+</div>
+
+<!-- ===== Profile ===== -->
+<div class="sheet" id="profileOverlay">
+  <div class="modal">
+    <h2>👤 Profile</h2>
+    <p class="hint">Jeder bekommt sein eigenes Profil mit Name, Avatar und Farbe – gespeichert nur in diesem Browser, ganz ohne Konto.</p>
+    <div id="profileList"></div>
+    <label>Neues Profil: Name</label>
+    <input id="newProfileName" placeholder="z. B. Vincent">
+    <label>Avatar</label>
+    <div class="emoji-row" id="emojiRow"></div>
+    <label>Farbe</label>
+    <div class="color-row" id="colorRow"></div>
+    <button class="primary-btn" id="addProfile">＋ Profil anlegen</button>
+    <button class="close-btn" id="closeProfiles">Schließen</button>
+  </div>
+</div>
+
+<div id="toast"></div>
 
 <!-- ===== Einstellungen ===== -->
 <div id="overlay">
@@ -171,6 +297,20 @@
     <input id="setAiName" placeholder="z. B. Nova">
     <label>Dein Name</label>
     <input id="setUserName" placeholder="z. B. Vincent">
+    <label>KI-Persönlichkeit</label>
+    <select id="setPersonality">
+      <option value="nova">✨ NOVA (normal)</option>
+      <option value="professor">🧠 Professor – erklärt alles genau</option>
+      <option value="funny">😂 Lustige KI – Witze und Humor</option>
+      <option value="coder">💻 Programmierer – Code-Fokus</option>
+      <option value="friend">❤️ Freund – warm und verständnisvoll</option>
+      <option value="detective">🕵️ Detektiv – Rätsel analysieren</option>
+    </select>
+    <label>Antworten vorlesen (Sprachmodus)</label>
+    <select id="setSpeak">
+      <option value="off">🔇 Aus</option>
+      <option value="on">🔊 An – NOVA liest Antworten laut vor</option>
+    </select>
     <label>KI-Modus</label>
     <select id="setMode">
       <option value="auto">NOVA-Gehirn: kostenlose echte KI (ohne Schlüssel) + Gedächtnis</option>
@@ -197,7 +337,7 @@ const store = {
   set(k, v) { localStorage.setItem("meineki_" + k, JSON.stringify(v)); }
 };
 
-let settings = Object.assign({ aiName: "NOVA", userName: "", dark: false, mode: "auto" }, store.get("settings", {}));
+let settings = Object.assign({ aiName: "NOVA", userName: "", dark: false, mode: "auto", personality: "nova", speak: false }, store.get("settings", {}));
 if (settings.aiName === "Meine KI") settings.aiName = "NOVA";   // alter Name -> cooler neuer Name
 delete settings.apiKey; delete settings.model;   // kein API-Schlüssel nötig
 let facts = store.get("facts", []);            // gelernte Fakten über den Nutzer
@@ -205,7 +345,42 @@ let pendingQuiz = store.get("pendingQuiz", null);
 let chats = store.get("chats", []);          // [{id, title, messages:[{role,text}]}]
 let activeId = store.get("activeId", null);
 
-function save() { store.set("chats", chats); store.set("activeId", activeId); store.set("settings", settings); store.set("facts", facts); store.set("pendingQuiz", pendingQuiz); }
+function save() { store.set("chats", chats); store.set("activeId", activeId); store.set("settings", settings); store.set("facts", facts); store.set("pendingQuiz", pendingQuiz); store.set("profiles", profiles); store.set("activeProfileId", activeProfileId); }
+
+/* ---------- KI-Persönlichkeiten ---------- */
+const PERSONALITIES = {
+  nova:      { emoji: "✨", label: "NOVA", prompt: "" },
+  professor: { emoji: "🧠", label: "Professor", prompt: "Du bist jetzt im Professor-Modus: Erkläre alles besonders genau und gründlich, mit klarer Struktur, Fachbegriffen (einfach erklärt) und gern einem Merksatz am Ende. " },
+  funny:     { emoji: "😂", label: "Lustige KI", prompt: "Du bist jetzt die lustige KI: Antworte mit viel Humor, baue passende Witze und Wortspiele ein und sei fröhlich und locker – die Antwort muss aber trotzdem richtig und hilfreich sein. " },
+  coder:     { emoji: "💻", label: "Programmierer", prompt: "Du bist jetzt im Programmierer-Modus: Denke wie ein erfahrener Entwickler, antworte mit Code-Beispielen in Codeblöcken, erkläre kurz, wie der Code funktioniert, und gib praktische Tipps. " },
+  friend:    { emoji: "❤️", label: "Freund", prompt: "Du bist jetzt im Freund-Modus: Sei besonders warm, verständnisvoll und ermutigend, höre gut zu, frage nach, wie es dem Nutzer geht, und antworte wie ein guter Freund. " },
+  detective: { emoji: "🕵️", label: "Detektiv", prompt: "Du bist jetzt im Detektiv-Modus: Analysiere alles wie ein Detektiv – sammle Hinweise, stelle kluge Rückfragen, denke in Schritten und löse Rätsel und Probleme logisch Stück für Stück. " }
+};
+function pers() { return PERSONALITIES[settings.personality] || PERSONALITIES.nova; }
+function persEmoji() { return pers().emoji; }
+
+/* ---------- Benutzerprofile (lokal, ohne Konto) ---------- */
+let profiles = store.get("profiles", []);
+let activeProfileId = store.get("activeProfileId", null);
+if (!Array.isArray(profiles) || !profiles.length) {
+  profiles = [{ id: "p1", name: settings.userName || "Gast", emoji: "😀", color: "#6c5ce7" }];
+  activeProfileId = "p1";
+}
+function activeProfile() { return profiles.find(x => x.id === activeProfileId) || profiles[0]; }
+function applyProfile() {
+  const pr = activeProfile(); if (!pr) return;
+  activeProfileId = pr.id;
+  settings.userName = pr.name === "Gast" ? settings.userName : pr.name;
+  document.documentElement.style.setProperty("--accent", pr.color);
+  document.documentElement.style.setProperty("--user", pr.color);
+  $("profileAvatar").textContent = pr.emoji;
+  $("profileAvatar").style.background = pr.color;
+  $("profileName").textContent = pr.name;
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = "none", 3400);
+}
 function activeChat() { return chats.find(c => c.id === activeId) || null; }
 function esc(s) { return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 /* Antworten hübsch anzeigen: **fett**, `Code` und ```Codeblöcke``` */
@@ -218,7 +393,7 @@ function fmt(s) {
 /* NOVAs Gehirn: so denkt und antwortet sie */
 function brainPrompt() {
   const now = new Date().toLocaleString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  return `Du bist ${settings.aiName}, eine schlaue, freundliche persönliche KI – fast wie ein echter Assistent und guter Freund. ` +
+  return `Du bist ${settings.aiName}, eine schlaue, freundliche persönliche KI – fast wie ein echter Assistent und guter Freund. ` + pers().prompt +
     `Heute ist ${now}. ` +
     `Antworte auf Deutsch, warm, klar und leicht verständlich, aber niemals dumm oder oberflächlich. ` +
     `Denke bei schwierigen Fragen erst richtig nach, bevor du antwortest, und prüfe deine Antwort selbst auf Fehler. ` +
@@ -269,8 +444,8 @@ function renderMessages() {
   if (!chat || !chat.messages.length) {
     wrap.innerHTML = `
       <div id="welcome">
-        <div class="avatar">✨</div>
-        <h1>Hallo${settings.userName ? " " + esc(settings.userName) : ""}! Ich bin ${esc(settings.aiName)}.</h1>
+        <div class="avatar">${persEmoji()}</div>
+        <h1>Hallo${settings.userName ? " " + esc(settings.userName) : ""}! Ich bin ${esc(settings.aiName)}${settings.personality !== "nova" ? " – dein " + pers().label : ""}.</h1>
         <p>Ich denke mit, merke mir Sachen über dich und helfe dir fast wie ein echter Assistent. Schreib mir etwas oder tippe auf eine Idee:</p>
         <div class="chips">
           <button class="chip">Erzähl mir einen Witz 😄</button>
@@ -281,21 +456,32 @@ function renderMessages() {
           <button class="chip">Mach mir einen Lernplan für morgen 📚</button>
           <button class="chip">Starte ein Quiz 🧠</button>
           <button class="chip">Merke dir: Ich mag Schach</button>
+          <button class="chip">Male einen Drachen über einer Stadt 🎨</button>
+          <button class="chip" data-action="lab">Öffne das NOVA-Labor 🧪</button>
+          <button class="chip" data-action="image">Bildgenerator öffnen 🎨</button>
         </div>
         <p style="margin-top:26px;font-size:14px;line-height:1.6">
           <strong>Über NOVA:</strong> deine kostenlose KI direkt im Browser – mit Menü, mehreren
           gespeicherten Chats und einem Gedächtnis. NOVA erklärt Hausaufgaben Schritt für Schritt,
           schreibt Geschichten und Code, macht Pläne und denkt bei schwierigen Fragen richtig nach.
           Sag zum Beispiel „Merke dir: …“, dann lernt NOVA dazu und wird immer schlauer.
+          Neu: <strong>Bildgenerator</strong> 🎨 (sag „Male …“), <strong>KI-Persönlichkeiten</strong> 🎭
+          wie Professor oder Detektiv, <strong>Sprachmodus</strong> 🎙️ mit Mikrofon und Vorlesen,
+          eigene <strong>Profile</strong> 👤 und das <strong>NOVA-Labor</strong> 🧪 mit Werkzeugen wie
+          Textverbesserer, Mathe-Trainer und Code-Spielplatz. Alles kostenlos, ohne Konto und ohne API-Schlüssel.
         </p>
       </div>`;
-    wrap.querySelectorAll(".chip").forEach(ch => ch.onclick = () => send(ch.textContent));
+    wrap.querySelectorAll(".chip").forEach(ch => ch.onclick = () => {
+      if (ch.dataset.action === "lab") return openLab();
+      if (ch.dataset.action === "image") return openImageGen();
+      send(ch.textContent);
+    });
     return;
   }
   wrap.innerHTML = chat.messages.map(m =>
     m.role === "user"
       ? `<div class="msg user"><div class="bubble">${esc(m.text)}</div></div>`
-      : `<div class="msg ai"><div class="avatar">✨</div><div class="bubble">${fmt(m.text)}</div></div>`
+      : `<div class="msg ai"><div class="avatar">${persEmoji()}</div><div class="bubble">${fmt(m.text)}${m.image ? `<img class="gen" src="${esc(m.image)}" alt="Von NOVA gemaltes Bild"><a class="dl" href="${esc(m.image)}" download="nova-bild.jpg" target="_blank" rel="noopener">⬇️ Bild herunterladen</a>` : ""}</div></div>`
   ).join("");
   scrollDown();
 }
@@ -314,13 +500,27 @@ async function send(text) {
   const wrap = $("wrap");
   const typing = document.createElement("div");
   typing.className = "msg ai";
-  typing.innerHTML = `<div class="avatar">✨</div><div class="bubble"><span class="typing"><span></span><span></span><span></span></span> <span id="novaStatus">NOVA denkt nach …</span></div>`;
+  typing.innerHTML = `<div class="avatar">${persEmoji()}</div><div class="bubble"><span class="typing"><span></span><span></span><span></span></span> <span id="novaStatus">NOVA denkt nach …</span></div>`;
   wrap.appendChild(typing); scrollDown();
   const setStatus = t => { const el = $("novaStatus"); if (el) el.textContent = t; };
 
-  let answer;
+  let answer, answerImage = null;
   try {
-    {
+    const imgPrompt = imagePromptFrom(text);
+    if (/öffne.*(nova-)?labor/i.test(text)) { answer = "Klar! 🧪 Ich öffne das NOVA-Labor für dich – wähle einfach ein Werkzeug aus."; setTimeout(openLab, 350); }
+    else if (/öffne.*bildgenerator/i.test(text)) { answer = "Klar! 🎨 Ich öffne den Bildgenerator für dich."; setTimeout(openImageGen, 350); }
+    else if (/öffne.*profile/i.test(text)) { answer = "Klar! 👤 Ich öffne die Profile für dich."; setTimeout(openProfiles, 350); }
+    else if (imgPrompt !== null) {
+      if (!imgPrompt) answer = "Gern male ich dir ein Bild! 🎨 Sag mir nur, was darauf sein soll – zum Beispiel: „Male einen Drachen über einer Stadt“.";
+      else {
+        setStatus("NOVA malt dein Bild … 🎨");
+        const url = imageUrl(imgPrompt);
+        const ok = await preloadImage(url);
+        if (ok) { answer = `Hier ist dein Bild: „${imgPrompt}“ 🎨 Gefällt es dir? Sag einfach „Male …“, dann male ich noch eins!`; answerImage = url; }
+        else answer = "Oh je, das Bild hat gerade nicht geklappt. 😅 Versuch es einfach noch einmal – am besten mit einer kurzen Beschreibung, zum Beispiel: „Male eine Katze im Weltall“.";
+      }
+    }
+    else {
       const quick = demoBrain(text);           // bekannte Sachen kann die eingebaute KI sofort
       if (quick) answer = quick;
       else if (settings.mode === "auto") answer = await askNovaAI(chat, setStatus);
@@ -330,8 +530,11 @@ async function send(text) {
     answer = smartLocalAnswer(text);
   }
   typing.remove();
-  chat.messages.push({ role: "ai", text: answer });
+  const msg = { role: "ai", text: answer };
+  if (answerImage) msg.image = answerImage;
+  chat.messages.push(msg);
   save(); renderMessages();
+  speak(answer);
   $("send").disabled = false;
   $("input").focus();
 }
@@ -538,7 +741,7 @@ function demoBrain(raw) {
   if (t.includes("wer bist du") || t.includes("dein name"))
     return `Ich bin ${settings.aiName} ✨ – deine eigene KI! Ich denke mit, merke mir Sachen über dich und helfe dir bei fast allem. Meinen Namen kannst du in den Einstellungen ändern.`;
   if (t.includes("was kannst du") || t.includes("hilfe") && t.includes("kannst"))
-    return "Das kann ich alles:\n• Schwierige Fragen beantworten und Sachen einfach erklären ✨\n• Hausaufgaben Schritt für Schritt mit dir lösen 📚\n• Pläne machen, z. B. einen Lernplan oder Tagesplan 🗓\n• Geschichten, Gedichte und Code schreiben ✍️💻\n• Mir Sachen über dich merken: „Merke dir: …“ 🧠\n• Rechnen, Quiz, Hauptstädte, Englisch-Wörter 🧮🌍\n• Witze erzählen und Spielideen geben 😄🎮\n\nFrag mich einfach etwas – auch etwas Schwieriges!";
+    return "Das kann ich alles:\n• Schwierige Fragen beantworten und Sachen einfach erklären ✨\n• Hausaufgaben Schritt für Schritt mit dir lösen 📚\n• Bilder malen: Sag einfach „Male einen Drachen …“ 🎨\n• Persönlichkeiten wechseln: Professor, lustige KI, Programmierer, Freund, Detektiv 🎭\n• Mit dir sprechen: Mikrofon-Button 🎤 und Antworten vorlesen 🔊\n• Eigene Profile mit Avatar und Farbe 👤\n• NOVA-Labor mit Werkzeugen wie Textverbesserer, Mathe-Trainer und Code-Spielplatz 🧪\n• Pläne machen, Geschichten, Gedichte und Code schreiben 🗓✍️💻\n• Mir Sachen über dich merken: „Merke dir: …“ 🧠\n• Rechnen, Quiz, Hauptstädte, Englisch-Wörter 🧮🌍\n\nAlles kostenlos, ohne Konto und ohne API-Schlüssel. Frag mich einfach etwas – auch etwas Schwieriges!";
   if (t.includes("uhr") || t.includes("wie spät"))
     return "Es ist gerade " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr. 🕐";
   if (t.includes("datum") || t.includes("welcher tag"))
@@ -563,10 +766,204 @@ function demoBrain(raw) {
   return null; // unbekannt -> die kostenlose echte KI antwortet
 }
 
+/* ---------- 🎨 Bildgenerator (kostenlos, ohne Schlüssel) ---------- */
+function imageUrl(prompt) {
+  const seed = Math.floor(Math.random() * 1000000000);
+  return "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+    "?width=1024&height=1024&seed=" + seed + "&nologo=true";
+}
+function preloadImage(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(false), 90000);
+    img.onload = () => { clearTimeout(timer); resolve(true); };
+    img.onerror = () => { clearTimeout(timer); resolve(false); };
+    img.src = url;
+  });
+}
+/* Erkennt „Male/Zeichne/Erstelle ein Bild von …“ im Chat. null = kein Bildwunsch */
+function imagePromptFrom(text) {
+  const m = text.trim().match(/^(?:male|zeichne|generiere|erstelle|mach|mal)\b\s*(?:mir\s+)?(?:bitte\s+)?(?:ein\s+bild\s+(?:von\s+|mit\s+)?)?(.*)$/i);
+  if (!m) return null;
+  if (/^(male|zeichne|mal)\b/i.test(text.trim()) || /bild/i.test(text)) {
+    return m[1].replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim().replace(/[.!?]+$/, "").trim();
+  }
+  return null;
+}
+function openImageGen() { $("imageOverlay").classList.add("open"); closeSidebar(); setTimeout(() => $("imgPrompt").focus(), 60); }
+$("openImageGen").onclick = openImageGen;
+$("closeImageGen").onclick = () => $("imageOverlay").classList.remove("open");
+$("imageOverlay").addEventListener("click", e => { if (e.target === $("imageOverlay")) $("imageOverlay").classList.remove("open"); });
+$("imgPrompt").addEventListener("keydown", e => { if (e.key === "Enter") $("imgCreate").click(); });
+$("imgCreate").onclick = async () => {
+  const prompt = $("imgPrompt").value.trim();
+  if (!prompt) { $("imgStatus").textContent = "Schreib zuerst, was NOVA malen soll. 🎨"; return; }
+  const btn = $("imgCreate"), img = $("imgResult"), dl = $("imgDownload");
+  btn.disabled = true; img.style.display = "none"; dl.style.display = "none";
+  $("imgStatus").textContent = "NOVA malt dein Bild … 🎨 Das kann ein paar Sekunden dauern.";
+  const url = imageUrl(prompt);
+  const ok = await preloadImage(url);
+  btn.disabled = false;
+  if (ok) {
+    img.src = url; img.style.display = "block";
+    dl.href = url; dl.style.display = "block";
+    $("imgStatus").textContent = "Fertig! 🎉 Gefällt es dir? Mit einem neuen Text malt NOVA ein neues Bild.";
+  } else {
+    $("imgStatus").textContent = "Oh je, das hat gerade nicht geklappt. 😅 Versuch es einfach noch einmal – am besten mit einer kurzen Beschreibung.";
+  }
+};
+
+/* ---------- 🎙️ Sprachmodus: Mikrofon + Vorlesen ---------- */
+function speak(text) {
+  if (!settings.speak || !("speechSynthesis" in window)) return;
+  const clean = text.replace(/```[\s\S]*?```/g, " Codeblock. ")
+    .replace(/[*_`#]/g, "")
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
+    .replace(/\s+/g, " ").trim();
+  if (!clean) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = "de-DE";
+  const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+  if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+let recognition = null;
+$("micBtn").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("🎤 Dein Browser kann leider kein Mikrofon-Sprechen. Schreib mir einfach – ich antworte trotzdem!"); return; }
+  if (recognition) { recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang = "de-DE";
+  recognition.interimResults = false;
+  $("micBtn").classList.add("recording");
+  toast("🎤 Ich höre zu … sprich jetzt!");
+  recognition.onresult = e => {
+    const said = e.results[0][0].transcript.trim();
+    if (said) { $("input").value = said; autoGrow(); $("send").click(); }
+  };
+  recognition.onerror = () => toast("🎤 Das habe ich nicht verstanden. Versuch es noch einmal oder schreib mir.");
+  recognition.onend = () => { $("micBtn").classList.remove("recording"); recognition = null; };
+  try { recognition.start(); } catch { $("micBtn").classList.remove("recording"); recognition = null; }
+};
+function updateSpeakBtn() { $("toggleSpeak").textContent = settings.speak ? "🔊 Antworten vorlesen: An" : "🔊 Antworten vorlesen: Aus"; }
+$("toggleSpeak").onclick = () => {
+  settings.speak = !settings.speak; save(); updateSpeakBtn();
+  if (settings.speak) { toast("🔊 Vorlesen ist an – NOVA liest Antworten jetzt laut vor."); speak("Hallo! Ich lese meine Antworten jetzt laut vor."); }
+  else { if ("speechSynthesis" in window) speechSynthesis.cancel(); toast("🔇 Vorlesen ist aus."); }
+};
+
+/* ---------- 🎭 Persönlichkeit wechseln ---------- */
+$("personalitySelect").onchange = () => {
+  settings.personality = $("personalitySelect").value; save(); applySettings(); renderMessages();
+  toast(persEmoji() + " Persönlichkeit: " + pers().label);
+};
+
+/* ---------- 👤 Profile ---------- */
+const PROFILE_EMOJIS = ["😀", "🚀", "🎮", "🦊", "🐼", "⚽", "🎨", "💻", "🦁", "🌟"];
+const PROFILE_COLORS = ["#6c5ce7", "#00b8d9", "#e84393", "#00b894", "#f39c12", "#e74c3c", "#0984e3", "#2d3436"];
+let pickedEmoji = PROFILE_EMOJIS[0], pickedColor = PROFILE_COLORS[0];
+function renderProfilePickers() {
+  $("emojiRow").innerHTML = PROFILE_EMOJIS.map(e =>
+    `<button data-emoji="${e}" class="${e === pickedEmoji ? "active" : ""}">${e}</button>`).join("");
+  $("emojiRow").querySelectorAll("button").forEach(b => b.onclick = () => { pickedEmoji = b.dataset.emoji; renderProfilePickers(); });
+  $("colorRow").innerHTML = PROFILE_COLORS.map(c =>
+    `<button data-color="${c}" class="${c === pickedColor ? "active" : ""}" style="background:${c}" title="Farbe wählen"></button>`).join("");
+  $("colorRow").querySelectorAll("button").forEach(b => b.onclick = () => { pickedColor = b.dataset.color; renderProfilePickers(); });
+}
+function renderProfiles() {
+  $("profileList").innerHTML = profiles.map(pr =>
+    `<div class="profile-item ${pr.id === activeProfileId ? "active" : ""}">
+       <div class="avatar" style="background:${esc(pr.color)}">${esc(pr.emoji)}</div>
+       <span class="pname">${esc(pr.name)}${pr.id === activeProfileId ? " ✓" : ""}</span>
+       ${pr.id !== activeProfileId ? `<button data-use="${pr.id}">Benutzen</button>` : ""}
+       <button data-delprofile="${pr.id}" title="Profil löschen">✕</button>
+     </div>`).join("");
+  $("profileList").querySelectorAll("[data-use]").forEach(b => b.onclick = () => {
+    activeProfileId = b.dataset.use; applyProfile(); save(); renderProfiles(); renderMessages();
+    toast("👤 Profil gewechselt: " + activeProfile().name);
+  });
+  $("profileList").querySelectorAll("[data-delprofile]").forEach(b => b.onclick = () => {
+    const pr = profiles.find(x => x.id === b.dataset.delprofile);
+    if (!confirm("Profil „" + (pr ? pr.name : "") + "“ wirklich löschen?")) return;
+    profiles = profiles.filter(x => x.id !== b.dataset.delprofile);
+    if (!profiles.length) profiles = [{ id: "p" + Date.now().toString(36), name: "Gast", emoji: "😀", color: "#6c5ce7" }];
+    if (!profiles.some(x => x.id === activeProfileId)) activeProfileId = profiles[0].id;
+    applyProfile(); save(); renderProfiles(); renderMessages();
+  });
+}
+function openProfiles() { renderProfiles(); renderProfilePickers(); $("profileOverlay").classList.add("open"); closeSidebar(); }
+$("openProfiles").onclick = openProfiles;
+$("profileBox").onclick = openProfiles;
+$("closeProfiles").onclick = () => $("profileOverlay").classList.remove("open");
+$("profileOverlay").addEventListener("click", e => { if (e.target === $("profileOverlay")) $("profileOverlay").classList.remove("open"); });
+$("addProfile").onclick = () => {
+  const name = $("newProfileName").value.trim();
+  if (!name) { toast("👤 Schreib zuerst einen Namen für das Profil."); return; }
+  const pr = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, emoji: pickedEmoji, color: pickedColor };
+  profiles.push(pr); activeProfileId = pr.id;
+  $("newProfileName").value = "";
+  applyProfile(); save(); renderProfiles(); renderMessages();
+  toast("👤 Neues Profil: " + name + " " + pickedEmoji);
+};
+
+/* ---------- 🧪 NOVA-Labor ---------- */
+const LAB_TOOLS = {
+  improve: { label: "Dein Text (ich mache ihn schöner und richtiger)", ph: "Füge hier deinen Text ein …",
+    make: t => "Verbessere diesen Text: Korrigiere Fehler, mache ihn schöner und klarer, aber behalte die Bedeutung. Zeige zuerst den verbesserten Text und erkläre danach kurz die wichtigsten Änderungen:\n\n" + t },
+  summary: { label: "Langer Text (ich fasse ihn kurz zusammen)", ph: "Füge hier den langen Text ein …",
+    make: t => "Fasse diesen Text kurz und verständlich zusammen. Nenne zuerst die wichtigste Aussage und danach die wichtigsten Punkte als Liste:\n\n" + t },
+  math: { label: "Mathe-Aufgabe oder Thema", ph: "z. B. 3/4 + 1/2 oder: Bruchrechnen üben",
+    make: t => t ? "Hilf mir als Mathe-Trainer bei dieser Aufgabe. Erkläre Schritt für Schritt und stelle mir danach eine ähnliche Übungsaufgabe:\n\n" + t
+                 : "Sei mein Mathe-Trainer! Stelle mir eine passende Übungsaufgabe (nicht zu schwer), warte auf meine Antwort und erkläre sie mir danach Schritt für Schritt." },
+  quizgen: { label: "Quiz-Thema", ph: "z. B. Weltall, Fußball, Tiere",
+    make: t => "Erstelle ein Quiz zum Thema „" + (t || "Allgemeinwissen") + "“ mit 5 Fragen. Stelle mir aber immer nur eine Frage auf einmal und warte auf meine Antwort, bevor du die nächste stellst. Zähle meine Punkte mit!" },
+  planner: { label: "Was steht heute an?", ph: "z. B. Schule bis 13 Uhr, Hausaufgaben, Fußball um 17 Uhr",
+    make: t => "Mache mir einen guten Tagesplan als übersichtliche Liste mit Uhrzeiten und Pausen. Das steht an: " + (t || "Schule, Hausaufgaben und Freizeit") },
+  story: { label: "Worüber soll die Geschichte sein?", ph: "z. B. ein Drache, der fliegen lernen will",
+    make: t => "Schreibe eine spannende Geschichte über: " + (t || "ein mutiges Kind und einen sprechenden Roboter") + ". Mit Anfang, Höhepunkt und gutem Ende." },
+  poem: { label: "Gedicht-Thema", ph: "z. B. Frühling, Freundschaft, Weltall",
+    make: t => "Schreibe ein schönes Gedicht mit Reimen über: " + (t || "die Sterne") + ". Es darf gern 3 Strophen haben." }
+};
+let labTool = null;
+function openLab() { $("labOverlay").classList.add("open"); closeSidebar(); }
+$("openLab").onclick = openLab;
+$("closeLab").onclick = () => $("labOverlay").classList.remove("open");
+$("labOverlay").addEventListener("click", e => { if (e.target === $("labOverlay")) $("labOverlay").classList.remove("open"); });
+$("toolGrid").querySelectorAll("[data-tool]").forEach(card => card.onclick = () => {
+  $("toolGrid").querySelectorAll("[data-tool]").forEach(c => c.classList.toggle("active", c === card));
+  labTool = card.dataset.tool;
+  if (labTool === "code") { $("labForm").style.display = "none"; $("codeForm").style.display = "block"; return; }
+  $("codeForm").style.display = "none";
+  $("labForm").style.display = "block";
+  $("labLabel").textContent = LAB_TOOLS[labTool].label;
+  $("labText").placeholder = LAB_TOOLS[labTool].ph;
+  $("labText").value = "";
+  $("labText").focus();
+});
+$("labGo").onclick = () => {
+  if (!labTool || !LAB_TOOLS[labTool]) return;
+  const text = $("labText").value.trim();
+  if ((labTool === "improve" || labTool === "summary") && !text) { toast("🧪 Füge zuerst einen Text ein."); return; }
+  $("labOverlay").classList.remove("open");
+  newChat();
+  send(LAB_TOOLS[labTool].make(text));
+};
+$("codeRun").onclick = () => {
+  const frame = $("codePreview");
+  frame.style.display = "block";
+  frame.srcdoc = $("codeInput").value;
+};
+
 /* ---------- Einstellungen & Design ---------- */
 function applySettings() {
   $("logoName").textContent = settings.aiName;
   $("aiNameTop").textContent = settings.aiName;
+  $("logoAvatar").textContent = persEmoji();
+  $("topAvatar").textContent = persEmoji();
+  $("topStatus").textContent = "● online" + (settings.personality !== "nova" ? " · " + pers().label : "");
+  $("personalitySelect").value = settings.personality || "nova";
+  updateSpeakBtn();
   document.title = settings.aiName;
   document.body.classList.toggle("dark", !!settings.dark);
 }
@@ -574,6 +971,8 @@ $("openSettings").onclick = () => {
   $("setAiName").value = settings.aiName;
   $("setUserName").value = settings.userName;
   $("setMode").value = settings.mode || "auto";
+  $("setPersonality").value = settings.personality || "nova";
+  $("setSpeak").value = settings.speak ? "on" : "off";
   $("overlay").classList.add("open");
 };
 $("closeSettings").onclick = () => $("overlay").classList.remove("open");
@@ -581,6 +980,11 @@ $("saveSettings").onclick = () => {
   settings.aiName = $("setAiName").value.trim() || "NOVA";
   settings.userName = $("setUserName").value.trim();
   settings.mode = $("setMode").value;
+  settings.personality = $("setPersonality").value;
+  settings.speak = $("setSpeak").value === "on";
+  const pr = activeProfile();
+  if (pr && settings.userName) pr.name = settings.userName;
+  applyProfile();
   save(); applySettings(); renderMessages();
   $("overlay").classList.remove("open");
 };
@@ -604,7 +1008,9 @@ $("burger").onclick = () => { $("sidebar").classList.add("open"); $("scrim").cla
 $("scrim").onclick = closeSidebar;
 
 /* ---------- Start ---------- */
+applyProfile();
 applySettings();
+save();
 if (!chats.length) newChat(); else { renderList(); renderMessages(); }
 </script>
 </body>

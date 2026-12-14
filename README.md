@@ -15,6 +15,18 @@ fast wie ein persönlicher Assistent, direkt im Browser.
 - **Gedächtnis**: „Merke dir: Ich mag Schach“ – NOVA lernt dazu und baut das Gelernte
   in ihre Antworten ein. Auch „Ich mag …“, „Mein Hobby ist …“ merkt sie sich automatisch.
   „Was weißt du über mich?“ zeigt alles Gelernte, „Vergiss alles“ löscht es
+- **🎨 Bildgenerator**: im Menü oder direkt im Chat mit „Male einen Drachen …“ –
+  kostenloses Bild (Pollinations) mit Download, ohne Konto und ohne API-Schlüssel
+- **🎭 KI-Persönlichkeiten**: ✨ NOVA, 🧠 Professor, 😂 Lustige KI, 💻 Programmierer,
+  ❤️ Freund und 🕵️ Detektiv – im Menü oder in den Einstellungen wechselbar,
+  Avatar und Antwortstil passen sich an
+- **🎙️ Sprachmodus**: Mikrofon-Button 🎤 zum Sprechen (Web Speech API, Deutsch)
+  und Schalter „🔊 Antworten vorlesen“; ohne Browser-Unterstützung gibt es einen freundlichen Hinweis
+- **👤 Benutzerprofile**: mehrere lokale Profile mit Name, Avatar-Emoji und eigener
+  Akzentfarbe – wechseln, anlegen und löschen, alles nur im eigenen Browser gespeichert
+- **🧪 NOVA-Labor**: Werkzeug-Karten für 📝 Textverbesserer, 📰 Zusammenfasser,
+  🧮 Mathe-Trainer, 🧠 Quizgenerator, 📅 Tagesplaner, 📖 Geschichten- und
+  ✍️ Gedicht-Generator sowie 💻 Code-Spielplatz mit Live-Vorschau (iframe)
 - **Menü** links (auf dem Handy über das ☰-Symbol), **mehrere gespeicherte Chats**
 - **Eingebaute schlaue KI**: Witze, Rechnen (auch Prozent), Quiz, Hauptstädte,
   Englisch-Wörter, Planeten, Spielideen, Uhrzeit und Datum
@@ -23,8 +35,9 @@ fast wie ein persönlicher Assistent, direkt im Browser.
 
 ## Datenschutz
 
-Chats, Einstellungen und Gelerntes bleiben im eigenen Browser gespeichert.
-Für die kostenlose echte KI werden die Nachrichten an den Dienst Pollinations geschickt –
+Chats, Einstellungen, Profile und Gelerntes bleiben im eigenen Browser gespeichert.
+Für die kostenlose echte KI und den Bildgenerator werden die Nachrichten bzw. die
+Bild-Beschreibung an den Dienst Pollinations geschickt –
 also keine Geheimnisse oder Passwörter in den Chat schreiben.
 
 ## Starten
