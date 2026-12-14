@@ -2,7 +2,7 @@
 
 Meine eigene KI-App mit Menü, mehreren Chats und einer KI, mit der man schreiben kann – wie ein persönlicher Assistent.
 
-**🌐 Webseite (kostenlos):** https://your-death-cmd.github.io/meine-ki/
+**🌐 Webseite (kostenlos):** https://meine-ki-eaon.onrender.com/ (auch: https://your-death-cmd.github.io/meine-ki/)
 
 ## Was die App kann
 
