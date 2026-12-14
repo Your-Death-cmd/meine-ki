@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Meine KI – kostenloser KI-Assistent mit Chats</title>
-<meta name="description" content="Meine KI ist ein kostenloser KI-Assistent im Browser: mit Menü, mehreren gespeicherten Chats, Gedächtnis und Hilfe bei Hausaufgaben, Ideen, Witzen und Rechnen.">
+<title>NOVA – deine kostenlose KI mit Gedächtnis</title>
+<meta name="description" content="NOVA ist deine kostenlose KI im Browser: Sie denkt mit, merkt sich Sachen über dich, hilft bei Hausaufgaben, schreibt Geschichten und Code, erklärt schwierige Themen einfach und hat mehrere gespeicherte Chats.">
 <link rel="canonical" href="https://meine-ki-eaon.onrender.com/">
-<meta property="og:title" content="Meine KI – kostenloser KI-Assistent">
-<meta property="og:description" content="Chatte kostenlos mit deiner eigenen KI: Menü, mehrere Chats, Gedächtnis und schlaue Antworten direkt im Browser.">
+<meta property="og:title" content="NOVA ✨ – deine kostenlose KI">
+<meta property="og:description" content="Chatte kostenlos mit NOVA: schlaue Antworten, Gedächtnis, Hausaufgaben-Hilfe, Geschichten, Ideen und mehrere Chats direkt im Browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://meine-ki-eaon.onrender.com/">
 <style>
@@ -74,6 +74,9 @@
   .msg.user { flex-direction: row-reverse; }
   .msg.user .bubble { background: var(--user); color: #fff; border-top-right-radius: 5px; }
   .msg .avatar { width: 32px; height: 32px; border-radius: 10px; font-size: 16px; }
+  .bubble code { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; font-family: ui-monospace, monospace; font-size: 13.5px; }
+  .bubble pre { background: #14151f; color: #eef0ff; border-radius: 10px; padding: 11px 13px; margin: 8px 0; overflow-x: auto; white-space: pre; }
+  .bubble pre code { background: none; border: none; color: inherit; padding: 0; }
   .typing span { display: inline-block; width: 7px; height: 7px; margin-right: 3px; border-radius: 50%;
     background: var(--muted); animation: blink 1s infinite; }
   .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
@@ -130,7 +133,7 @@
 
 <!-- ===== Menü ===== -->
 <aside id="sidebar">
-  <div class="logo"><div class="avatar">🤖</div><span id="logoName">Meine KI</span></div>
+  <div class="logo"><div class="avatar">✨</div><span id="logoName">NOVA</span></div>
   <button class="menu-btn primary" id="newChat">＋ Neuer Chat</button>
   <div class="side-title">Meine Chats</div>
   <div id="chatList"></div>
@@ -143,9 +146,9 @@
 <div id="main">
   <div id="topbar">
     <button id="burger">☰</button>
-    <div class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:17px;">🤖</div>
+    <div class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:17px;">✨</div>
     <div>
-      <div class="name" id="aiNameTop">Meine KI</div>
+      <div class="name" id="aiNameTop">NOVA</div>
       <div class="status">● online</div>
     </div>
   </div>
@@ -154,7 +157,7 @@
 
   <div id="composer">
     <div class="composer-inner">
-      <textarea id="input" rows="1" placeholder="Schreib eine Nachricht an deine KI …"></textarea>
+      <textarea id="input" rows="1" placeholder="Frag NOVA etwas …"></textarea>
       <button id="send">Senden ➤</button>
     </div>
   </div>
@@ -170,11 +173,11 @@
     <input id="setUserName" placeholder="z. B. Vincent">
     <label>KI-Modus</label>
     <select id="setMode">
-      <option value="auto">Kostenlose echte KI (ohne Schlüssel) + schlaues Gedächtnis</option>
+      <option value="auto">NOVA-Gehirn: kostenlose echte KI (ohne Schlüssel) + Gedächtnis</option>
       <option value="demo">Nur eingebaute KI (offline, ohne Internet-KI)</option>
     </select>
     <label>Eigener API-Schlüssel (optional, ersetzt die kostenlose KI)</label>
-    <input id="setApiKey" type="password" placeholder="Leer lassen = eingebaute Demo-KI">
+    <input id="setApiKey" type="password" placeholder="Leer lassen = kostenlose NOVA-KI (empfohlen)">
     <label>Modell (nur mit API-Schlüssel)</label>
     <input id="setModel" placeholder="gpt-4o-mini">
     <p class="hint">
@@ -199,7 +202,8 @@ const store = {
   set(k, v) { localStorage.setItem("meineki_" + k, JSON.stringify(v)); }
 };
 
-let settings = Object.assign({ aiName: "Meine KI", userName: "", apiKey: "", model: "gpt-4o-mini", dark: false, mode: "auto" }, store.get("settings", {}));
+let settings = Object.assign({ aiName: "NOVA", userName: "", apiKey: "", model: "gpt-4o-mini", dark: false, mode: "auto" }, store.get("settings", {}));
+if (settings.aiName === "Meine KI") settings.aiName = "NOVA";   // alter Name -> cooler neuer Name
 let facts = store.get("facts", []);            // gelernte Fakten über den Nutzer
 let pendingQuiz = store.get("pendingQuiz", null);
 let chats = store.get("chats", []);          // [{id, title, messages:[{role,text}]}]
@@ -208,6 +212,31 @@ let activeId = store.get("activeId", null);
 function save() { store.set("chats", chats); store.set("activeId", activeId); store.set("settings", settings); store.set("facts", facts); store.set("pendingQuiz", pendingQuiz); }
 function activeChat() { return chats.find(c => c.id === activeId) || null; }
 function esc(s) { return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+/* Antworten hübsch anzeigen: **fett**, `Code` und ```Codeblöcke``` */
+function fmt(s) {
+  return esc(s)
+    .replace(/```[a-z]*\n?([\s\S]*?)```/g, (m, c) => "<pre><code>" + c.trim() + "</code></pre>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>");
+}
+/* NOVAs Gehirn: so denkt und antwortet sie */
+function brainPrompt() {
+  const now = new Date().toLocaleString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return `Du bist ${settings.aiName}, eine schlaue, freundliche persönliche KI – fast wie ein echter Assistent und guter Freund. ` +
+    `Heute ist ${now}. ` +
+    `Antworte auf Deutsch, warm, klar und leicht verständlich, aber niemals dumm oder oberflächlich. ` +
+    `Denke bei schwierigen Fragen erst richtig nach, bevor du antwortest, und prüfe deine Antwort selbst auf Fehler. ` +
+    `Erkläre schwierige Sachen einfach, gern mit einem Beispiel aus dem echten Leben. ` +
+    `Bei Hausaufgaben und Mathe: erkläre Schritt für Schritt, wie man zur Lösung kommt, und gib am Ende die Lösung. ` +
+    `Bei Plänen, Ideen und Entscheidungen: mache konkrete Vorschläge, gern als kurze Liste mit **fetten** Überschriften. ` +
+    `Bei Code: schreibe sauberen Code in einem Codeblock und erkläre kurz, was er tut. ` +
+    `Bei Geschichten: schreibe spannend und kreativ. ` +
+    `Merke dir den Verlauf des Gesprächs und beziehe dich darauf. Wenn dir eine wichtige Info fehlt, stelle genau eine kurze Rückfrage. ` +
+    `Wenn du etwas nicht sicher weißt, sag es ehrlich, statt zu raten. Erfinde keine Fakten, Links oder Zahlen. ` +
+    `Halte Antworten so lang wie nötig und so kurz wie möglich. Beende Antworten gern mit einer kurzen, passenden Frage oder einem nächsten Schritt. ` +
+    (settings.userName ? `Der Nutzer heißt ${settings.userName}, sprich ihn mit Namen an, aber nicht in jedem Satz. ` : "") +
+    (facts.length ? `Das hast du dir über den Nutzer gemerkt und darfst es passend einbauen: ${facts.join("; ")}.` : "");
+}
 
 /* ---------- Menü / Chatliste ---------- */
 function renderList() {
@@ -241,22 +270,24 @@ function renderMessages() {
   if (!chat || !chat.messages.length) {
     wrap.innerHTML = `
       <div id="welcome">
-        <div class="avatar">🤖</div>
+        <div class="avatar">✨</div>
         <h1>Hallo${settings.userName ? " " + esc(settings.userName) : ""}! Ich bin ${esc(settings.aiName)}.</h1>
-        <p>Schreib mir etwas oder tippe auf eine Idee:</p>
+        <p>Ich denke mit, merke mir Sachen über dich und helfe dir fast wie ein echter Assistent. Schreib mir etwas oder tippe auf eine Idee:</p>
         <div class="chips">
           <button class="chip">Erzähl mir einen Witz 😄</button>
           <button class="chip">Was kannst du alles?</button>
           <button class="chip">Rechne 128 * 7</button>
           <button class="chip">Gib mir eine Spielidee 🎮</button>
-          <button class="chip">Hilf mir bei den Hausaufgaben 📚</button>
+          <button class="chip">Erklär mir Photosynthese ganz einfach 🌱</button>
+          <button class="chip">Mach mir einen Lernplan für morgen 📚</button>
           <button class="chip">Starte ein Quiz 🧠</button>
           <button class="chip">Merke dir: Ich mag Schach</button>
         </div>
         <p style="margin-top:26px;font-size:14px;line-height:1.6">
-          <strong>Über Meine KI:</strong> ein kostenloser KI-Assistent direkt im Browser – mit Menü,
-          mehreren gespeicherten Chats und einem Gedächtnis. Sag zum Beispiel „Merke dir: …“,
-          dann lernt deine KI dazu und wird immer schlauer.
+          <strong>Über NOVA:</strong> deine kostenlose KI direkt im Browser – mit Menü, mehreren
+          gespeicherten Chats und einem Gedächtnis. NOVA erklärt Hausaufgaben Schritt für Schritt,
+          schreibt Geschichten und Code, macht Pläne und denkt bei schwierigen Fragen richtig nach.
+          Sag zum Beispiel „Merke dir: …“, dann lernt NOVA dazu und wird immer schlauer.
         </p>
       </div>`;
     wrap.querySelectorAll(".chip").forEach(ch => ch.onclick = () => send(ch.textContent));
@@ -265,7 +296,7 @@ function renderMessages() {
   wrap.innerHTML = chat.messages.map(m =>
     m.role === "user"
       ? `<div class="msg user"><div class="bubble">${esc(m.text)}</div></div>`
-      : `<div class="msg ai"><div class="avatar">🤖</div><div class="bubble">${esc(m.text)}</div></div>`
+      : `<div class="msg ai"><div class="avatar">✨</div><div class="bubble">${fmt(m.text)}</div></div>`
   ).join("");
   scrollDown();
 }
@@ -284,7 +315,7 @@ async function send(text) {
   const wrap = $("wrap");
   const typing = document.createElement("div");
   typing.className = "msg ai";
-  typing.innerHTML = `<div class="avatar">🤖</div><div class="bubble typing"><span></span><span></span><span></span></div>`;
+  typing.innerHTML = `<div class="avatar">✨</div><div class="bubble typing"><span></span><span></span><span></span></div>`;
   wrap.appendChild(typing); scrollDown();
 
   let answer;
@@ -318,8 +349,8 @@ async function askRealAI(chat) {
     body: JSON.stringify({
       model: settings.model || "gpt-4o-mini",
       messages: [
-        { role: "system", content: `Du bist ${settings.aiName}, ein freundlicher persönlicher KI-Assistent. Antworte auf Deutsch, warm und verständlich.` },
-        ...chat.messages.slice(-20).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
+        { role: "system", content: brainPrompt() },
+        ...chat.messages.slice(-30).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
       ]
     })
   });
@@ -330,32 +361,37 @@ async function askRealAI(chat) {
 
 /* ---------- Kostenlose echte KI (Pollinations, ohne Schlüssel) ---------- */
 async function askFreeAI(chat) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 35000);
+  const messages = [
+    { role: "system", content: brainPrompt() },
+    ...chat.messages.slice(-30).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
+  ];
+  // 1. Versuch: normale Anfrage an die kostenlose KI
   try {
-    const res = await fetch("https://text.pollinations.ai/openai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        model: "openai",
-        messages: [
-          { role: "system", content:
-            `Du bist ${settings.aiName}, ein freundlicher persönlicher KI-Assistent. ` +
-            `Antworte auf Deutsch, warm, verständlich und nicht zu lang. ` +
-            `Bei Hausaufgaben erkläre Schritt für Schritt, statt nur die Lösung zu geben. ` +
-            (settings.userName ? `Der Nutzer heißt ${settings.userName}. ` : "") +
-            (facts.length ? `Das hast du dir über den Nutzer gemerkt: ${facts.join("; ")}.` : "") },
-          ...chat.messages.slice(-14).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
-        ]
-      })
-    });
-    if (!res.ok) throw new Error("free-ai " + res.status);
-    const data = await res.json();
-    const text = data.choices && data.choices[0] && data.choices[0].message.content;
-    if (!text) throw new Error("empty");
-    return text.trim();
-  } finally { clearTimeout(timer); }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 45000);
+    try {
+      const res = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({ model: "openai", messages })
+      });
+      if (!res.ok) throw new Error("free-ai " + res.status);
+      const data = await res.json();
+      const text = data.choices && data.choices[0] && data.choices[0].message.content;
+      if (!text) throw new Error("empty");
+      return text.trim();
+    } finally { clearTimeout(timer); }
+  } catch (e) {
+    // 2. Versuch: einfacher Weg, falls der erste nicht klappt
+    const last = chat.messages[chat.messages.length - 1].text;
+    const prompt = brainPrompt() + "\n\nDer Nutzer fragt: " + last + "\nAntworte jetzt hilfreich auf Deutsch.";
+    const res2 = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai");
+    if (!res2.ok) throw new Error("free-ai-fallback " + res2.status);
+    const text2 = (await res2.text()).trim();
+    if (!text2) throw new Error("empty2");
+    return text2;
+  }
 }
 function demoFallback() {
   return "Die kostenlose KI macht gerade eine kurze Pause (Limit: ungefähr eine Antwort alle 45 Sekunden) 😴\n" +
@@ -398,6 +434,16 @@ function demoBrain(raw) {
     save();
     return `Gemerkt! 🧠 „${fact}“ – das weiß ich jetzt über dich. Ich werde immer schlauer. Frag mich: „Was weißt du über mich?“`;
   }
+  const autoLearn = raw.match(/\bich (?:mag|liebe|hasse) ([^.!?]+)/i)
+    || raw.match(/mein(?:e)? (?:hobby|lieblings\w+) ist ([^.!?]+)/i)
+    || raw.match(/\bich bin (\d{1,2}) jahre/i)
+    || raw.match(/\bich gehe in die (\d{1,2})\.? klasse/i);
+  if (autoLearn && t.length < 80) {
+    const fact = raw.trim().replace(/\.$/, "");
+    if (!facts.some(f => f.toLowerCase() === fact.toLowerCase())) facts.push(fact);
+    save();
+    return `Das habe ich mir gemerkt! 🧠✨ „${fact}“\nIch baue das ab jetzt in meine Antworten ein. Erzähl mir gern noch mehr über dich – oder frag mich etwas Schwieriges!`;
+  }
   if (t.includes("was weißt du über mich") || t.includes("was weisst du über mich"))
     return facts.length
       ? "Das habe ich mir über dich gemerkt:\n" + facts.map(f => "• " + f).join("\n") + "\n\nSag „Merke dir: …“, dann lerne ich noch mehr!"
@@ -431,7 +477,7 @@ function demoBrain(raw) {
   const trMatch = t.match(/was heißt ([a-zäöüß]+) auf englisch/);
   if (trMatch && translate[trMatch[1]]) return `„${trMatch[1]}“ heißt auf Englisch: ${translate[trMatch[1]]}. 🇬🇧`;
   if (t.includes("geschichte") && (t.includes("erzähl") || t.includes("schreib")))
-    return "Es war einmal ein kleiner Roboter namens Nova, der unbedingt schlauer werden wollte. 🤖 Jeden Tag lernte er etwas Neues von seinem Freund: einen Witz, eine Rechnung, ein Geheimnis über die Sterne. Und weißt du was? Das Schlaueste, was er lernte, war: Fragen stellen ist der Anfang von allem Wissen. Ende. ✨\n\nWillst du, dass ich dir eine Geschichte über ein bestimmtes Thema schreibe?";
+    return "Es war einmal eine kleine KI namens NOVA, der unbedingt schlauer werden wollte. ✨ Jeden Tag lernte er etwas Neues von seinem Freund: einen Witz, eine Rechnung, ein Geheimnis über die Sterne. Und weißt du was? Das Schlaueste, was er lernte, war: Fragen stellen ist der Anfang von allem Wissen. Ende. ✨\n\nWillst du, dass ich dir eine Geschichte über ein bestimmtes Thema schreibe?";
   const pct = t.match(/(\d+(?:[.,]\d+)?)\s*(?:%|prozent) von (\d+(?:[.,]\d+)?)/);
   if (pct) {
     const a = parseFloat(pct[1].replace(",", ".")), b = parseFloat(pct[2].replace(",", "."));
@@ -441,11 +487,11 @@ function demoBrain(raw) {
     return pick([`Hallo${name}! 👋 Schön, dass du da bist. Was kann ich für dich tun?`,
                  `Hey${name}! 😊 Womit soll ich dir heute helfen?`]);
   if (t.includes("witz")) return pick(jokes);
-  if (t.includes("spielidee") || t.includes("idee")) return pick(ideas);
+  if (t === "spielidee" || t.includes("eine spielidee")) return pick(ideas);
   if (t.includes("wer bist du") || t.includes("dein name"))
-    return `Ich bin ${settings.aiName}, deine eigene KI! 🤖 Du kannst meinen Namen in den Einstellungen ändern.`;
+    return `Ich bin ${settings.aiName} ✨ – deine eigene KI! Ich denke mit, merke mir Sachen über dich und helfe dir bei fast allem. Meinen Namen kannst du in den Einstellungen ändern.`;
   if (t.includes("was kannst du") || t.includes("hilfe") && t.includes("kannst"))
-    return "Das kann ich alles:\n• Als kostenlose echte KI deine Fragen beantworten 🤖\n• Mir Sachen über dich merken: „Merke dir: …“ 🧠\n• Witze erzählen 😄\n• Rechnen, z. B. „Rechne 128 * 7“ oder „15 % von 200“ 🧮\n• Quizfragen stellen, Hauptstädte und Englisch-Wörter kennen 🌍\n• Spielideen geben und Geschichten schreiben 🎮\n• Bei Hausaufgaben Schritt für Schritt helfen 📚";
+    return "Das kann ich alles:\n• Schwierige Fragen beantworten und Sachen einfach erklären ✨\n• Hausaufgaben Schritt für Schritt mit dir lösen 📚\n• Pläne machen, z. B. einen Lernplan oder Tagesplan 🗓\n• Geschichten, Gedichte und Code schreiben ✍️💻\n• Mir Sachen über dich merken: „Merke dir: …“ 🧠\n• Rechnen, Quiz, Hauptstädte, Englisch-Wörter 🧮🌍\n• Witze erzählen und Spielideen geben 😄🎮\n\nFrag mich einfach etwas – auch etwas Schwieriges!";
   if (t.includes("uhr") || t.includes("wie spät"))
     return "Es ist gerade " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr. 🕐";
   if (t.includes("datum") || t.includes("welcher tag"))
@@ -460,9 +506,9 @@ function demoBrain(raw) {
     } catch {}
   }
 
-  if (t.includes("hausaufgaben") || t.includes("schule") || t.includes("lernen"))
+  if ((t.includes("hausaufgaben") || t.includes("lernen")) && t.length < 45)
     return "Klar helfe ich dir! 📚 Sag mir einfach:\n1. Welches Fach ist es?\n2. Was genau ist die Aufgabe?\nDann gehen wir sie Schritt für Schritt zusammen durch.";
-  if (t.includes("schach"))
+  if (t.includes("schach") && t.length < 40)
     return "Schach ist super! ♟️ Ein guter Tipp: Entwickle zuerst deine Figuren (Springer und Läufer raus), bring deinen König in Sicherheit (Rochade) und stelle keine Figur ungeschützt hin. Willst du eine kleine Übung?";
   if (t.includes("danke")) return pick([`Sehr gern${name}! 😊`, "Immer wieder gern! Dafür bin ich da. 🤖"]);
   if (/\b(tschüss|tschuess|bye|bis bald)\b/.test(t)) return `Tschüss${name}! 👋 Bis zum nächsten Chat.`;
@@ -487,7 +533,7 @@ $("openSettings").onclick = () => {
 };
 $("closeSettings").onclick = () => $("overlay").classList.remove("open");
 $("saveSettings").onclick = () => {
-  settings.aiName = $("setAiName").value.trim() || "Meine KI";
+  settings.aiName = $("setAiName").value.trim() || "NOVA";
   settings.userName = $("setUserName").value.trim();
   settings.apiKey = $("setApiKey").value.trim();
   settings.model = $("setModel").value.trim() || "gpt-4o-mini";
