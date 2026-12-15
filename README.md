@@ -7,16 +7,30 @@ fast wie ein persönlicher Assistent, direkt im Browser.
 
 ## Was NOVA kann
 
-- **Denkt richtig nach**: schwierige Fragen beantworten, Sachen einfach erklären,
-  Hausaufgaben Schritt für Schritt lösen, Pläne machen, Geschichten und Code schreiben
+- **Modernes Design wie eine große KI-App**: Glas-Effekt (Blur) bei Menü, Kopfleiste
+  und schwebender Eingabeleiste, Farbverläufe, große abgerundete Ecken, sanfte
+  Animationen, Begrüßungsbildschirm mit Vorschlags-Karten – Hell- und Dunkel-Modus
+  (tiefes Blau/Schwarz mit Violett/Cyan) sehen beide richtig gut aus, auch auf dem Handy
+- **Denkt richtig nach** (trainiertes Gehirn: verstehen → planen → antworten → prüfen):
+  schwierige Fragen beantworten, Sachen einfach mit Beispielen erklären,
+  Hausaufgaben und Mathe Schritt für Schritt mit Probe lösen, strukturierte Antworten
+  mit Überschriften und Listen, Pläne machen, Geschichten und Code schreiben
 - **Kostenlose echte KI** (Pollinations) – kein Konto nötig
   - **Antwortet immer**: mehrere KI-Wege, automatisches Weiter-Versuchen bei viel Betrieb,
     Antwort-Cache und ein eigenes Wissen als letzter Weg – keine Pause-Nachricht mehr
 - **Gedächtnis**: „Merke dir: Ich mag Schach“ – NOVA lernt dazu und baut das Gelernte
-  in ihre Antworten ein. Auch „Ich mag …“, „Mein Hobby ist …“ merkt sie sich automatisch.
-  „Was weißt du über mich?“ zeigt alles Gelernte, „Vergiss alles“ löscht es
-- **🎨 Bildgenerator**: im Menü oder direkt im Chat mit „Male einen Drachen …“ –
-  kostenloses Bild (Pollinations) mit Download, ohne Konto und ohne API-Schlüssel
+  in ihre Antworten ein. Vieles merkt sie sich auch automatisch, z. B. „Ich wohne in …“,
+  „Meine Lieblingsfarbe ist …“, „Ich habe einen Hund …“, „Mein Geburtstag ist …“,
+  Lieblingsfach, Hobbys und Berufswunsch. „Was weißt du über mich?“ zeigt alles
+  Gelernte, „Vergiss alles“ löscht es
+- **🎨 Bildgenerator (verbessert)**: im Menü oder direkt im Chat mit „Male einen
+  Drachen …“ – mit automatischer Prompt-Verbesserung (Qualitäts-Zusätze,
+  `enhance=true`, `model=flux`), **7 Stilen** (✨ Automatisch, 📸 Realistisch,
+  🎌 Anime, 🧊 3D, 🎮 Pixel-Art, 💥 Comic, 🎨 Gemälde – auch im Chat erkennbar,
+  z. B. „Male ein Anime-Bild von …“), **3 Formaten** (quadratisch, hochkant, breit),
+  **Galerie** mit allen Bildern (groß ansehen, Download, 🔀 Variation mit neuem Seed)
+  und automatischem zweiten Versuch bei Fehlern. Kostenlos (Pollinations),
+  ohne Konto und ohne API-Schlüssel
 - **🎭 KI-Persönlichkeiten**: ✨ NOVA, 🧠 Professor, 😂 Lustige KI, 💻 Programmierer,
   ❤️ Freund und 🕵️ Detektiv – im Menü oder in den Einstellungen wechselbar,
   Avatar und Antwortstil passen sich an
@@ -28,7 +42,9 @@ fast wie ein persönlicher Assistent, direkt im Browser.
   🧮 Mathe-Trainer, 🧠 Quizgenerator, 📅 Tagesplaner, 📖 Geschichten- und
   ✍️ Gedicht-Generator sowie 💻 Code-Spielplatz mit Live-Vorschau (iframe)
 - **Menü** links (auf dem Handy über das ☰-Symbol), **mehrere gespeicherte Chats**
-- **Eingebaute schlaue KI**: Witze, Rechnen (auch Prozent), Quiz, Hauptstädte,
+- **Eingebaute schlaue KI**: viel eigenes Wissen (Erdkunde, Biologie, Physik,
+  Geschichte, Englisch-Grammatik, Mathe-Tricks, Programmieren-Grundlagen …),
+  Witze, Rechnen (auch Prozent), Quiz mit vielen Fragen, Hauptstädte,
   Englisch-Wörter, Planeten, Spielideen, Uhrzeit und Datum
 - **Einstellungen**: Name der KI und eigener Name änderbar, Hell-/Dunkel-Modus, KI-Modus wählbar
 - **Kein API-Schlüssel nötig**: alles läuft kostenlos ohne Konto und ohne Schlüssel.
