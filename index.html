@@ -130,10 +130,10 @@
   /* ===== Bottom-Navigation wie in der App ===== */
   #bottomNav { display: flex; justify-content: space-around; align-items: flex-start; background: var(--bg);
     padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
-  .nav-btn { border: none; background: transparent; color: var(--muted); cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 10px;
-    font-size: 10.5px; font-weight: 600; }
-  .nav-btn .nav-icon { font-size: 23px; line-height: 1.15; filter: grayscale(1); opacity: .75; }
+  .nav-btn { border: none; background: transparent; color: var(--muted); cursor: pointer; flex: 1; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px;
+    font-size: 10px; font-weight: 600; }
+  .nav-btn .nav-icon { font-size: 20px; line-height: 1.15; filter: grayscale(1); opacity: .75; }
   .nav-btn.active { color: var(--text); }
   .nav-btn.active .nav-icon { filter: none; opacity: 1; }
 
@@ -195,6 +195,36 @@
   .color-row { display: flex; gap: 9px; margin-top: 6px; flex-wrap: wrap; }
   .color-row button { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
   .color-row button.active { border-color: var(--text); transform: scale(1.12); }
+  /* ===== 🎯 Ziele ===== */
+  .goal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 4px; }
+  .goal-stat { background: var(--bubble); border-radius: 22px; padding: 14px 8px; text-align: center; }
+  .goal-stat .num { font-size: 24px; font-weight: 850; line-height: 1.1; }
+  .goal-stat .lbl { font-size: 11.5px; color: var(--muted); font-weight: 650; margin-top: 2px; }
+  .goal-card { background: var(--bubble); border-radius: 26px; padding: 18px; margin-top: 12px; }
+  .goal-card.done { outline: 2px solid #22c55e; }
+  .goal-title { font-size: 17px; font-weight: 800; line-height: 1.35; }
+  .goal-card.done .goal-title { color: #22c55e; }
+  .goal-desc { color: var(--muted); font-size: 14px; line-height: 1.55; margin-top: 4px; }
+  .goal-meta { color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 8px; }
+  .goal-progress { height: 12px; background: var(--panel); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .goal-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1d6fe0, #38bdf8); transition: width .3s ease; }
+  .goal-card.done .goal-progress-fill { background: linear-gradient(90deg, #16a34a, #4ade80); }
+  .goal-controls { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+  .goal-controls button { width: 38px; height: 38px; flex: none; border: none; border-radius: 50%;
+    background: var(--panel); color: var(--text); font-size: 19px; font-weight: 800; cursor: pointer; }
+  .goal-controls input[type="range"] { flex: 1; min-width: 0; accent-color: var(--msg-user); height: 28px; cursor: pointer; }
+  .goal-pct { font-weight: 850; font-size: 15px; min-width: 48px; text-align: right; }
+  .goal-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .goal-actions button { flex: 1; border: none; background: var(--panel); color: var(--text);
+    border-radius: 999px; padding: 11px 8px; cursor: pointer; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+  .goal-actions button.goal-done-btn { background: #16a34a; color: #fff; }
+  .goal-actions button:disabled { opacity: .55; cursor: default; }
+  .goal-suggest { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+  .goal-suggest button { border: none; background: var(--bubble); color: var(--text); text-align: left;
+    border-radius: 22px; padding: 15px 17px; cursor: pointer; font-size: 15px; font-weight: 700; }
+  .goal-suggest button:hover { background: var(--bubble-user); }
+  .goal-range-row { display: flex; align-items: center; gap: 10px; }
+  .goal-range-row input[type="range"] { flex: 1; accent-color: var(--msg-user); height: 28px; cursor: pointer; padding: 0; }
   #toast { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 60; display: none;
     background: var(--bubble-user); color: var(--text); box-shadow: var(--shadow);
     padding: 13px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 600; max-width: 92vw; text-align: center; }
@@ -218,6 +248,7 @@
   <div class="logo"><div class="avatar" id="logoAvatar">✨</div><span id="logoName">NOVA</span></div>
   <div id="profileBox" title="Profile öffnen"><div class="avatar" id="profileAvatar">😀</div><span id="profileName">Profil</span></div>
   <button class="menu-btn primary" id="newChat">＋ Neuer Chat</button>
+  <button class="menu-btn" id="openGoals">🎯 Meine Ziele</button>
   <button class="menu-btn" id="openImageGen">🎨 Bildgenerator</button>
   <button class="menu-btn" id="openLab">🧪 NOVA-Labor</button>
   <button class="menu-btn" id="openProfiles">👤 Profile</button>
@@ -263,6 +294,7 @@
 
   <nav id="bottomNav">
     <button class="nav-btn active" id="navChat"><span class="nav-icon">💬</span>Chat</button>
+    <button class="nav-btn" id="navGoals"><span class="nav-icon">🎯</span>Ziele</button>
     <button class="nav-btn" id="navLab"><span class="nav-icon">🧪</span>Labor</button>
     <button class="nav-btn" id="navImages"><span class="nav-icon">🎨</span>Bilder</button>
     <button class="nav-btn" id="navProfiles"><span class="nav-icon">👤</span>Profile</button>
@@ -342,6 +374,29 @@
   </div>
 </div>
 
+<!-- ===== 🎯 Ziele ===== -->
+<div class="sheet" id="goalsOverlay">
+  <div class="modal wide">
+    <h2>🎯 Meine Ziele</h2>
+    <p class="hint">Deine Ziele an einem Ort – wie in einer echten App. Stelle den Fortschritt ein, hake Geschafftes ab und lass dich von NOVA motivieren. Gespeichert nur in diesem Browser, ganz ohne Konto.</p>
+    <div class="goal-stats" id="goalStats"></div>
+    <div id="goalList"></div>
+    <div id="goalSuggestions"></div>
+    <label id="goalFormTitle">Neues Ziel</label>
+    <input id="goalTitle" placeholder="z. B. Besser Schach spielen ♟️">
+    <label>Beschreibung (optional)</label>
+    <textarea id="goalDesc" rows="2" placeholder="Worum geht es? Bis wann? Warum ist es dir wichtig?"></textarea>
+    <label>Fortschritt am Start</label>
+    <div class="goal-range-row">
+      <input type="range" id="goalProgress" min="0" max="100" step="5" value="0">
+      <span class="goal-pct" id="goalProgressVal">0 %</span>
+    </div>
+    <button class="primary-btn" id="addGoal">＋ Ziel anlegen</button>
+    <button class="close-btn" id="goalCancelEdit" style="display:none">Bearbeiten abbrechen</button>
+    <button class="close-btn" id="closeGoals">Schließen</button>
+  </div>
+</div>
+
 <!-- ===== Profile ===== -->
 <div class="sheet" id="profileOverlay">
   <div class="modal">
@@ -417,8 +472,10 @@ let pendingQuiz = store.get("pendingQuiz", null);
 let chats = store.get("chats", []);          // [{id, title, messages:[{role,text}]}]
 let activeId = store.get("activeId", null);
 let gallery = store.get("gallery", []);   // [{prompt, style, format, url, time}]
+let goals = store.get("goals", []);       // [{id, title, desc, progress, status, created}]
+if (!Array.isArray(goals)) goals = [];
 
-function save() { store.set("chats", chats); store.set("activeId", activeId); store.set("settings", settings); store.set("facts", facts); store.set("pendingQuiz", pendingQuiz); store.set("profiles", profiles); store.set("activeProfileId", activeProfileId); store.set("gallery", gallery); }
+function save() { store.set("chats", chats); store.set("activeId", activeId); store.set("settings", settings); store.set("facts", facts); store.set("pendingQuiz", pendingQuiz); store.set("profiles", profiles); store.set("activeProfileId", activeProfileId); store.set("gallery", gallery); store.set("goals", goals); }
 
 /* ---------- KI-Persönlichkeiten ---------- */
 const PERSONALITIES = {
@@ -478,7 +535,8 @@ function brainPrompt() {
     `GESPRÄCH: Merke dir den Verlauf und beziehe dich darauf („Wie du vorhin gesagt hast …“). Wenn dir eine wichtige Info fehlt, stelle genau eine kurze Rückfrage statt zu raten. Beende Antworten gern mit einer kurzen, passenden Frage oder einem konkreten nächsten Schritt.\n` +
     `LÄNGE: So lang wie nötig, so kurz wie möglich. Einfache Frage = kurze Antwort. Schwierige Frage = ausführlich mit Beispiel. Emojis sparsam, damit Antworten freundlich wirken, aber nicht in jedem Satz.\n` +
     (settings.userName ? `Der Nutzer heißt ${settings.userName}, sprich ihn mit Namen an, aber nicht in jedem Satz. ` : "") +
-    (facts.length ? `Das hast du dir über den Nutzer gemerkt und baust es passend und natürlich ein, wenn es hilft: ${facts.join("; ")}.` : "");
+    (facts.length ? `Das hast du dir über den Nutzer gemerkt und baust es passend und natürlich ein, wenn es hilft: ${facts.join("; ")}. ` : "") +
+    goalsPromptPart();
 }
 /* ---------- Menü / Chatliste ---------- */
 function renderList() {
@@ -523,6 +581,7 @@ function renderMessages() {
           <button class="chip" data-send="Erzähl mir einen Witz">😄 Witz gefällig?<small>Etwas zum Lachen</small></button>
           <button class="chip" data-send="Mach mir einen Lernplan für morgen">🗓️ Lernplan<small>Gut geplant für morgen</small></button>
           <button class="chip" data-send="Gib mir eine Spielidee">🎮 Spielidee<small>Ein neues Spiel erfinden</small></button>
+          <button class="chip" data-action="goals">🎯 Meine Ziele<small>Ziele setzen und Fortschritt sehen</small></button>
           <button class="chip" data-action="lab">🧪 NOVA-Labor<small>Textverbesserer, Mathe-Trainer & mehr</small></button>
           <button class="chip" data-action="image">🖼️ Bildgenerator<small>Stile, Formate und deine Galerie</small></button>
           <button class="chip" data-send="Was kannst du alles?">✨ Was kannst du?<small>Alle NOVA-Funktionen entdecken</small></button>
@@ -534,11 +593,13 @@ function renderMessages() {
           Sag zum Beispiel „Merke dir: …“, dann lernt NOVA dazu und wird immer schlauer.
           Mit <strong>Bildgenerator</strong> 🎨 in 7 Stilen plus Galerie (sag „Male …“), <strong>KI-Persönlichkeiten</strong> 🎭
           wie Professor oder Detektiv, <strong>Sprachmodus</strong> 🎙️ mit Mikrofon und Vorlesen,
-          eigene <strong>Profile</strong> 👤 und das <strong>NOVA-Labor</strong> 🧪 mit Werkzeugen wie
+          eigene <strong>Profile</strong> 👤, einen <strong>Ziele-Bereich</strong> 🎯 mit Fortschrittsbalken
+          (sag „Mein Ziel ist …“) und das <strong>NOVA-Labor</strong> 🧪 mit Werkzeugen wie
           Textverbesserer, Mathe-Trainer und Code-Spielplatz. Alles kostenlos, ohne Konto und ohne API-Schlüssel.
         </p>
       </div>`;
     wrap.querySelectorAll(".chip").forEach(ch => ch.onclick = () => {
+      if (ch.dataset.action === "goals") return openGoals();
       if (ch.dataset.action === "lab") return openLab();
       if (ch.dataset.action === "image") return openImageGen();
       send(ch.dataset.send || ch.textContent);
@@ -574,7 +635,8 @@ async function send(text) {
   let answer, answerImage = null;
   try {
     const imgPrompt = imagePromptFrom(text);
-    if (/öffne.*(nova-)?labor/i.test(text)) { answer = "Klar! 🧪 Ich öffne das NOVA-Labor für dich – wähle einfach ein Werkzeug aus."; setTimeout(openLab, 350); }
+    if (/öffne.*ziele/i.test(text)) { answer = "Klar! 🎯 Ich öffne deine Ziele für dich – schau dir deinen Fortschritt an!"; setTimeout(openGoals, 350); }
+    else if (/öffne.*(nova-)?labor/i.test(text)) { answer = "Klar! 🧪 Ich öffne das NOVA-Labor für dich – wähle einfach ein Werkzeug aus."; setTimeout(openLab, 350); }
     else if (/öffne.*bildgenerator/i.test(text)) { answer = "Klar! 🎨 Ich öffne den Bildgenerator für dich."; setTimeout(openImageGen, 350); }
     else if (/öffne.*profile/i.test(text)) { answer = "Klar! 👤 Ich öffne die Profile für dich."; setTimeout(openProfiles, 350); }
     else if (imgPrompt !== null) {
@@ -770,6 +832,20 @@ function demoBrain(raw) {
   const t = raw.toLowerCase();
   const name = settings.userName ? " " + settings.userName : "";
 
+  if (/was sind meine ziele|welche ziele habe ich|meine ziele (anzeigen|zeigen|auflisten)/i.test(raw)) {
+    if (!goals.length) return "Du hast noch keine Ziele gesetzt. 🎯 Sag zum Beispiel: „Mein Ziel ist: Besser Schach spielen“ – oder öffne unten den Ziele-Bereich und tippe auf einen Vorschlag!";
+    const lines = goals.map(g => (g.progress >= 100 ? "✅ " : "🎯 ") + "**" + g.title + "** – " + g.progress + " %" + (g.progress >= 100 ? " (geschafft!)" : ""));
+    return "Das sind deine Ziele:\n" + lines.join("\n") + "\n\nDu schaffst das! 💪 Sag „Öffne meine Ziele“, dann kannst du den Fortschritt einstellen.";
+  }
+  const goalMatch = raw.match(/(?:mein ziel ist|neues ziel|ziel hinzufügen|ich möchte als ziel)[:\s]+(.+)/i);
+  if (goalMatch) {
+    let title = goalMatch[1].trim().replace(/[.!]+$/, "");
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+    if (goals.some(g => g.title.toLowerCase() === title.toLowerCase()))
+      return "Das Ziel hast du schon: 🎯 **" + title + "**. Sag „Öffne meine Ziele“, um deinen Fortschritt zu sehen!";
+    addGoal(title, "", 0);
+    return "Starkes Ziel! 🎯 **" + title + "** habe ich in deinen Zielen gespeichert.\n\nIch feuere dich an und gebe dir Tipps dazu. Sag „Öffne meine Ziele“, um deinen Fortschritt einzustellen – oder frag mich: „Wie schaffe ich mein Ziel?“ 💪";
+  }
   const nameMatch = raw.match(/ich hei(?:ß|ss)e\s+([A-Za-zÄÖÜäöüß]+)/i);
   if (nameMatch) {
     settings.userName = nameMatch[1]; save(); applySettings();
@@ -859,7 +935,7 @@ function demoBrain(raw) {
   if (t.includes("wer bist du") || t.includes("dein name"))
     return `Ich bin ${settings.aiName} ✨ – deine eigene KI! Ich denke mit, merke mir Sachen über dich und helfe dir bei fast allem. Meinen Namen kannst du in den Einstellungen ändern.`;
   if (t.includes("was kannst du") || t.includes("hilfe") && t.includes("kannst"))
-    return "Das kann ich alles – und ich werde immer schlauer: ✨\n• Schwierige Fragen beantworten und Sachen einfach mit Beispielen erklären\n• Hausaufgaben und Mathe Schritt für Schritt mit Probe lösen 📚\n• Bilder malen in 7 Stilen (Anime, realistisch, 3D, Pixel-Art …) mit Galerie: Sag „Male einen Drachen …“ oder „Male ein Anime-Bild von …“ 🎨\n• Persönlichkeiten wechseln: Professor, lustige KI, Programmierer, Freund, Detektiv 🎭\n• Mit dir sprechen: Mikrofon-Button 🎤 und Antworten vorlesen 🔊\n• Eigene Profile mit Avatar und Farbe 👤\n• NOVA-Labor: Textverbesserer, Zusammenfasser, Mathe-Trainer, Quizgenerator, Tagesplaner, Geschichten, Gedichte, Code-Spielplatz 🧪\n• Mir Sachen über dich merken: „Merke dir: …“ – vieles merke ich mir auch automatisch 🧠\n• Rechnen, Prozent, Quiz, Hauptstädte, Englisch, Erdkunde, Geschichte, Physik 🧮🌍\n\nAlles kostenlos, ohne Konto und ohne API-Schlüssel. Frag mich einfach etwas – auch etwas richtig Schwieriges!";
+    return "Das kann ich alles – und ich werde immer schlauer: ✨\n• Schwierige Fragen beantworten und Sachen einfach mit Beispielen erklären\n• Hausaufgaben und Mathe Schritt für Schritt mit Probe lösen 📚\n• Bilder malen in 7 Stilen (Anime, realistisch, 3D, Pixel-Art …) mit Galerie: Sag „Male einen Drachen …“ oder „Male ein Anime-Bild von …“ 🎨\n• Persönlichkeiten wechseln: Professor, lustige KI, Programmierer, Freund, Detektiv 🎭\n• Mit dir sprechen: Mikrofon-Button 🎤 und Antworten vorlesen 🔊\n• Eigene Profile mit Avatar und Farbe 👤\n• Ziele-Bereich 🎯 mit Fortschrittsbalken: Sag „Mein Ziel ist …“ oder tippe unten auf Ziele\n• NOVA-Labor: Textverbesserer, Zusammenfasser, Mathe-Trainer, Quizgenerator, Tagesplaner, Geschichten, Gedichte, Code-Spielplatz 🧪\n• Mir Sachen über dich merken: „Merke dir: …“ – vieles merke ich mir auch automatisch 🧠\n• Rechnen, Prozent, Quiz, Hauptstädte, Englisch, Erdkunde, Geschichte, Physik 🧮🌍\n\nAlles kostenlos, ohne Konto und ohne API-Schlüssel. Frag mich einfach etwas – auch etwas richtig Schwieriges!";
   if (t.includes("uhr") || t.includes("wie spät"))
     return "Es ist gerade " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr. 🕐";
   if (t.includes("datum") || t.includes("welcher tag"))
@@ -1111,6 +1187,157 @@ $("addProfile").onclick = () => {
   toast("👤 Neues Profil: " + name + " " + pickedEmoji);
 };
 
+
+/* ---------- 🎯 Ziele ---------- */
+const GOAL_SUGGESTIONS = [
+  { title: "Besser Schach spielen ♟️", desc: "Jede Woche üben und stärker werden" },
+  { title: "10-Finger-Schreiben lernen ⌨", desc: "Schneller und ohne Hinsehen tippen" },
+  { title: "Jeden Tag 10 Minuten lesen 📚", desc: "Ein Buch nach dem anderen schaffen" }
+];
+let editingGoalId = null;
+function clampProgress(v) { return Math.max(0, Math.min(100, Math.round(Number(v) || 0))); }
+function goalStatus(g) { return g.progress >= 100 ? "done" : "active"; }
+function addGoal(title, desc, progress) {
+  const g = { id: "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    title: String(title || "").trim(), desc: String(desc || "").trim(),
+    progress: clampProgress(progress), status: "active", created: Date.now() };
+  g.status = goalStatus(g);
+  goals.unshift(g); save();
+  return g;
+}
+function goalsPromptPart() {
+  const active = goals.filter(g => g.progress < 100);
+  const done = goals.filter(g => g.progress >= 100);
+  if (!goals.length) return "";
+  let part = "";
+  if (active.length) part += `Deine Ziele (die Ziele des Nutzers, aus seinem Ziele-Bereich): ${active.map(g => `„${g.title}“ (${g.progress} % geschafft${g.desc ? ", " + g.desc : ""})`).join("; ")}. Motiviere den Nutzer freundlich zu seinen Zielen, gib konkrete kleine Tipps und nächste Schritte dazu und beziehe dich natürlich darauf, wenn es zur Frage passt – aber dränge dich nicht in jeder Antwort damit auf. `;
+  if (done.length) part += `Schon geschaffte Ziele des Nutzers: ${done.map(g => `„${g.title}“`).join(", ")} – lobe ihn dafür, wenn es passt. `;
+  return part;
+}
+function renderGoals() {
+  const active = goals.filter(g => g.progress < 100).length;
+  const done = goals.length - active;
+  const avg = goals.length ? Math.round(goals.reduce((sum, g) => sum + g.progress, 0) / goals.length) : 0;
+  $("goalStats").innerHTML =
+    `<div class="goal-stat"><div class="num">${active}</div><div class="lbl">🎯 aktive Ziele</div></div>` +
+    `<div class="goal-stat"><div class="num">${done}</div><div class="lbl">✅ geschafft</div></div>` +
+    `<div class="goal-stat"><div class="num">${avg} %</div><div class="lbl">📈 Fortschritt Ø</div></div>`;
+  $("goalList").innerHTML = goals.map(g => {
+    const isDone = g.progress >= 100;
+    const date = new Date(g.created || Date.now()).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+    return `<div class="goal-card ${isDone ? "done" : ""}" data-goal="${g.id}">
+      <div class="goal-title">${isDone ? "✅ " : "🎯 "}${esc(g.title)}</div>
+      ${g.desc ? `<div class="goal-desc">${esc(g.desc)}</div>` : ""}
+      <div class="goal-meta">${isDone ? "Geschafft ✓" : "Aktiv"} · erstellt am ${date}</div>
+      <div class="goal-progress"><div class="goal-progress-fill" style="width:${g.progress}%"></div></div>
+      <div class="goal-controls">
+        <button data-goalminus="${g.id}" title="10 % weniger" aria-label="Fortschritt verringern">−</button>
+        <input type="range" min="0" max="100" step="5" value="${g.progress}" data-goalrange="${g.id}" aria-label="Fortschritt einstellen">
+        <button data-goalplus="${g.id}" title="10 % mehr" aria-label="Fortschritt erhöhen">+</button>
+        <span class="goal-pct">${g.progress} %</span>
+      </div>
+      <div class="goal-actions">
+        <button class="goal-done-btn" data-goaldone="${g.id}" ${isDone ? "disabled" : ""}>${isDone ? "✅ Geschafft" : "Geschafft ✓"}</button>
+        <button data-goaledit="${g.id}">✏️ Bearbeiten</button>
+        <button data-goaldel="${g.id}">🗑 Löschen</button>
+      </div>
+    </div>`;
+  }).join("");
+  $("goalSuggestions").innerHTML = goals.length ? "" :
+    `<label>Noch keine Ziele – tippe auf einen Vorschlag:</label><div class="goal-suggest">` +
+    GOAL_SUGGESTIONS.map((sug, i) => `<button data-goalsuggest="${i}">🎯 ${esc(sug.title)}<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">${esc(sug.desc)}</small></button>`).join("") +
+    `</div>`;
+  const setProgress = (id, value, rerender) => {
+    const g = goals.find(x => x.id === id); if (!g) return;
+    g.progress = clampProgress(value); g.status = goalStatus(g); save();
+    if (rerender) renderGoals();
+    else {
+      const card = $("goalList").querySelector(`[data-goal="${id}"]`);
+      if (card) {
+        card.querySelector(".goal-progress-fill").style.width = g.progress + "%";
+        card.querySelector(".goal-pct").textContent = g.progress + " %";
+        card.classList.toggle("done", g.progress >= 100);
+      }
+    }
+  };
+  $("goalList").querySelectorAll("[data-goalrange]").forEach(r => {
+    r.oninput = () => setProgress(r.dataset.goalrange, r.value, false);
+    r.onchange = () => { setProgress(r.dataset.goalrange, r.value, true);
+      const g = goals.find(x => x.id === r.dataset.goalrange);
+      if (g && g.progress >= 100) toast("🎉 Ziel geschafft: " + g.title); };
+  });
+  $("goalList").querySelectorAll("[data-goalplus]").forEach(b => b.onclick = () => {
+    const g = goals.find(x => x.id === b.dataset.goalplus);
+    setProgress(b.dataset.goalplus, (g ? g.progress : 0) + 10, true);
+    if (g && g.progress >= 100) toast("🎉 Ziel geschafft: " + g.title);
+  });
+  $("goalList").querySelectorAll("[data-goalminus]").forEach(b => b.onclick = () => {
+    const g = goals.find(x => x.id === b.dataset.goalminus);
+    setProgress(b.dataset.goalminus, (g ? g.progress : 0) - 10, true);
+  });
+  $("goalList").querySelectorAll("[data-goaldone]").forEach(b => b.onclick = () => {
+    setProgress(b.dataset.goaldone, 100, true);
+    const g = goals.find(x => x.id === b.dataset.goaldone);
+    toast("🎉 Ziel geschafft: " + (g ? g.title : ""));
+  });
+  $("goalList").querySelectorAll("[data-goaledit]").forEach(b => b.onclick = () => {
+    const g = goals.find(x => x.id === b.dataset.goaledit); if (!g) return;
+    editingGoalId = g.id;
+    $("goalFormTitle").textContent = "Ziel bearbeiten";
+    $("goalTitle").value = g.title;
+    $("goalDesc").value = g.desc || "";
+    $("goalProgress").value = g.progress;
+    $("goalProgressVal").textContent = g.progress + " %";
+    $("addGoal").textContent = "💾 Ziel speichern";
+    $("goalCancelEdit").style.display = "block";
+    $("goalTitle").focus();
+    $("goalTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("goalList").querySelectorAll("[data-goaldel]").forEach(b => b.onclick = () => {
+    const g = goals.find(x => x.id === b.dataset.goaldel);
+    if (!confirm("Ziel „" + (g ? g.title : "") + "“ wirklich löschen?")) return;
+    goals = goals.filter(x => x.id !== b.dataset.goaldel);
+    if (editingGoalId === b.dataset.goaldel) resetGoalForm();
+    save(); renderGoals();
+    toast("🗑 Ziel gelöscht.");
+  });
+  $("goalSuggestions").querySelectorAll("[data-goalsuggest]").forEach(b => b.onclick = () => {
+    const sug = GOAL_SUGGESTIONS[Number(b.dataset.goalsuggest)];
+    addGoal(sug.title, sug.desc, 0); renderGoals();
+    toast("🎯 Ziel angelegt: " + sug.title);
+  });
+}
+function resetGoalForm() {
+  editingGoalId = null;
+  $("goalFormTitle").textContent = "Neues Ziel";
+  $("goalTitle").value = ""; $("goalDesc").value = "";
+  $("goalProgress").value = 0; $("goalProgressVal").textContent = "0 %";
+  $("addGoal").textContent = "＋ Ziel anlegen";
+  $("goalCancelEdit").style.display = "none";
+}
+function openGoals() { renderGoals(); $("goalsOverlay").classList.add("open"); closeSidebar(); }
+$("openGoals").onclick = openGoals;
+$("closeGoals").onclick = () => $("goalsOverlay").classList.remove("open");
+$("goalsOverlay").addEventListener("click", e => { if (e.target === $("goalsOverlay")) $("goalsOverlay").classList.remove("open"); });
+$("goalProgress").addEventListener("input", () => { $("goalProgressVal").textContent = $("goalProgress").value + " %"; });
+$("goalCancelEdit").onclick = resetGoalForm;
+$("addGoal").onclick = () => {
+  const title = $("goalTitle").value.trim();
+  if (!title) { toast("🎯 Schreib zuerst einen Titel für dein Ziel."); $("goalTitle").focus(); return; }
+  const desc = $("goalDesc").value.trim();
+  const progress = clampProgress($("goalProgress").value);
+  if (editingGoalId) {
+    const g = goals.find(x => x.id === editingGoalId);
+    if (g) { g.title = title; g.desc = desc; g.progress = progress; g.status = goalStatus(g); save(); }
+    toast("💾 Ziel gespeichert: " + title);
+  } else {
+    addGoal(title, desc, progress);
+    toast("🎯 Ziel angelegt: " + title);
+  }
+  resetGoalForm(); renderGoals();
+};
+$("goalTitle").addEventListener("keydown", e => { if (e.key === "Enter") $("addGoal").click(); });
+
 /* ---------- 🧪 NOVA-Labor ---------- */
 const LAB_TOOLS = {
   improve: { label: "Dein Text (ich mache ihn schöner und richtiger)", ph: "Füge hier deinen Text ein …",
@@ -1220,11 +1447,12 @@ $("plusBtn").onclick = () => openImageGen();
 
 /* ---------- Bottom-Navigation ---------- */
 function setNavActive(id) {
-  ["navChat","navLab","navImages","navProfiles","navMenu"].forEach(n => $(n).classList.toggle("active", n === id));
+  ["navChat","navGoals","navLab","navImages","navProfiles","navMenu"].forEach(n => $(n).classList.toggle("active", n === id));
 }
 $("navChat").onclick = () => { setNavActive("navChat"); closeSidebar();
-  ["imageOverlay","labOverlay","profileOverlay","overlay"].forEach(o => $(o).classList.remove("open"));
+  ["imageOverlay","labOverlay","profileOverlay","goalsOverlay","overlay"].forEach(o => $(o).classList.remove("open"));
   scrollDown(); $("input").focus(); };
+$("navGoals").onclick = () => { setNavActive("navGoals"); openGoals(); };
 $("navLab").onclick = () => { setNavActive("navLab"); openLab(); };
 $("navImages").onclick = () => { setNavActive("navImages"); openImageGen(); };
 $("navProfiles").onclick = () => { setNavActive("navProfiles"); openProfiles(); };
